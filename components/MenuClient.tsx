@@ -1,10 +1,41 @@
 'use client'
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { Leaf, UtensilsCrossed, Wine, ChefHat } from 'lucide-react'
+import { Leaf, UtensilsCrossed, Wine, ChefHat, Clock } from 'lucide-react'
 import SupabaseImage from '@/components/SupabaseImage'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+
+type MenuType = 'food' | 'drink' | 'happy-hour'
+
+const normalizeMenuType = (param: string | null): MenuType | null => {
+  if (!param) return null
+  const value = param.toLowerCase().trim()
+  if (value === 'food') return 'food'
+  if (value === 'drink' || value === 'drinks') return 'drink'
+  if (
+    value === 'happy-hour' ||
+    value === 'happy_hour' ||
+    value === 'happy-hours' ||
+    value === 'happyhours'
+  ) {
+    return 'happy-hour'
+  }
+  return null
+}
+
+const getEffectiveCategoryType = (cat: any): MenuType => {
+  const explicit = normalizeMenuType(cat?.category_type || null)
+  if (explicit === 'happy-hour') return 'happy-hour'
+
+  const slug = (cat?.slug || '').toLowerCase()
+  const name = (cat?.name || '').toLowerCase()
+  if (slug === 'happy-hour' || slug === 'happy-hours' || name.includes('happy hour')) {
+    return 'happy-hour'
+  }
+
+  return explicit === 'drink' ? 'drink' : 'food'
+}
 
 interface MenuClientProps {
   categories: any[]
@@ -13,26 +44,28 @@ interface MenuClientProps {
 
 export default function MenuClient({ categories, items }: MenuClientProps) {
   const searchParams = useSearchParams()
-  // Toggle between 'food' and 'drink'
-  const [selectedType, setSelectedType] = useState<'food' | 'drink'>('food')
+  // Toggle between 'food', 'drink', and 'happy-hour'
+  const [selectedType, setSelectedType] = useState<MenuType>(() => {
+    return normalizeMenuType(searchParams.get('type')) || 'food'
+  })
 
   // Handle tab change (no animation)
-  const handleTabChange = (type: 'food' | 'drink') => {
+  const handleTabChange = (type: MenuType) => {
     if (selectedType === type) return
     setSelectedType(type)
   }
 
   // Effect to sync with URL query param
   useEffect(() => {
-    const typeParam = searchParams.get('type')
-    if (typeParam === 'food' || typeParam === 'drink') {
-      setSelectedType(typeParam)
+    const parsedType = normalizeMenuType(searchParams.get('type'))
+    if (parsedType) {
+      setSelectedType(parsedType)
     }
   }, [searchParams])
 
-  // Filter categories by type (default to 'food' if category_type is null for backward compatibility)
+  // Filter categories by effective type (keeps Happy Hour under its own tab without DB conflicts)
   const filteredCategories = useMemo(() => {
-    return categories.filter(cat => (cat.category_type || 'food') === selectedType)
+    return categories.filter(cat => getEffectiveCategoryType(cat) === selectedType)
   }, [categories, selectedType])
 
   // Default to first category of selected type if available
@@ -136,28 +169,38 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
           </p>
         </div>
 
-        {/* Food/Drink Toggle */}
+        {/* Food/Drink/Happy Hours Toggle */}
         <div className="mb-10 md:mb-14 flex justify-center">
-          <div className="inline-flex bg-[#111111] border-2 border-white/10 rounded-2xl p-2 gap-2 shadow-2xl">
+          <div className="inline-flex flex-wrap sm:flex-nowrap justify-center bg-[#111111] border-2 border-white/10 rounded-2xl p-1.5 sm:p-2 gap-1.5 sm:gap-2 shadow-2xl max-w-full">
             <button
               onClick={() => handleTabChange('food')}
-              className={`flex items-center gap-3 px-8 md:px-10 py-4 md:py-5 rounded-xl font-semibold min-h-[52px] relative overflow-hidden ${selectedType === 'food'
+              className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'food'
                   ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
                   : 'text-[#D1D5DB] hover:text-[#F59E0B]'
                 }`}
             >
-              <ChefHat className={`h-5 w-5 md:h-6 md:w-6 ${selectedType === 'food' ? 'scale-110' : ''}`} />
-              <span className="text-base md:text-lg">Food</span>
+              <ChefHat className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'food' ? 'scale-110' : ''}`} />
+              <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Food</span>
             </button>
             <button
               onClick={() => handleTabChange('drink')}
-              className={`flex items-center gap-3 px-8 md:px-10 py-4 md:py-5 rounded-xl font-semibold min-h-[52px] relative overflow-hidden ${selectedType === 'drink'
+              className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'drink'
                   ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
                   : 'text-[#D1D5DB] hover:text-[#F59E0B]'
                 }`}
             >
-              <Wine className={`h-5 w-5 md:h-6 md:w-6 ${selectedType === 'drink' ? 'scale-110' : ''}`} />
-              <span className="text-base md:text-lg">Drinks</span>
+              <Wine className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'drink' ? 'scale-110' : ''}`} />
+              <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Drinks</span>
+            </button>
+            <button
+              onClick={() => handleTabChange('happy-hour')}
+              className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'happy-hour'
+                  ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
+                  : 'text-[#D1D5DB] hover:text-[#F59E0B]'
+                }`}
+            >
+              <Clock className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'happy-hour' ? 'scale-110' : ''}`} />
+              <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Happy Hours</span>
             </button>
           </div>
         </div>
