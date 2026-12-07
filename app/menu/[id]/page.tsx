@@ -118,7 +118,7 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               </div>
 
               {/* Spicy Level */}
-              {item.spicy_level && item.spicy_level > 0 && (
+              {(item.spicy_level ?? 0) > 0 && (
                 <div className="flex items-center gap-2 md:gap-3">
                   <div className="bg-[#F59E0B]/10 rounded-lg p-1.5 md:p-2 border border-[#F59E0B]/20">
                     <Flame className="h-4 w-4 md:h-5 md:w-5 text-[#F59E0B]" />
@@ -168,12 +168,12 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               )}
 
               {/* Additional Info */}
-              {(item.preparation_time || item.allergen_info) && (
+              {(Boolean(item.preparation_time) || Boolean(item.allergen_info)) && (
                 <div className="pt-4 space-y-2 body-text text-sm opacity-75">
-                  {item.preparation_time && (
+                  {Boolean(item.preparation_time) && (
                     <p>⏱️ Preparation time: {item.preparation_time} minutes</p>
                   )}
-                  {item.allergen_info && (
+                  {Boolean(item.allergen_info) && (
                     <p>⚠️ Allergen info: {item.allergen_info}</p>
                   )}
                 </div>
