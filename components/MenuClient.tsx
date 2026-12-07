@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { Leaf, UtensilsCrossed, Wine, ChefHat, Clock } from 'lucide-react'
+import { Leaf, UtensilsCrossed, Wine, ChefHat, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 import SupabaseImage from '@/components/SupabaseImage'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -84,16 +84,23 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
     }
   }, [selectedType, filteredCategories, selectedCategoryId])
 
-  // Auto-scroll active category into view (instant, no animation)
+  // Auto-scroll active category into view only if it's clipped out of bounds
   useEffect(() => {
     if (selectedCategoryId && categoryScrollRef.current) {
-      const activeButton = categoryScrollRef.current.querySelector(`[data-category-id="${selectedCategoryId}"]`) as HTMLElement
+      const container = categoryScrollRef.current
+      const activeButton = container.querySelector(`[data-category-id="${selectedCategoryId}"]`) as HTMLElement
       if (activeButton) {
-        activeButton.scrollIntoView({
-          behavior: 'auto', // Instant scroll, no animation
-          inline: 'center',
-          block: 'nearest'
-        })
+        const btnLeft = activeButton.offsetLeft
+        const btnRight = btnLeft + activeButton.offsetWidth
+        const viewLeft = container.scrollLeft
+        const viewRight = viewLeft + container.clientWidth
+        if (btnLeft < viewLeft || btnRight > viewRight) {
+          activeButton.scrollIntoView({
+            behavior: 'smooth',
+            inline: 'nearest',
+            block: 'nearest'
+          })
+        }
       }
     }
   }, [selectedCategoryId])
@@ -108,7 +115,20 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
   // Scroll tracking for category selector
   const categoryScrollRef = useRef<HTMLDivElement>(null)
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [thumbWidthPct, setThumbWidthPct] = useState(35)
   const [canScroll, setCanScroll] = useState(false)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+
+  const scrollCategories = (direction: 'left' | 'right') => {
+    const container = categoryScrollRef.current
+    if (!container) return
+    const offset = Math.max(220, container.clientWidth * 0.55)
+    container.scrollBy({
+      left: direction === 'left' ? -offset : offset,
+      behavior: 'smooth',
+    })
+  }
 
   // Check if scrolling is possible and track scroll progress
   useEffect(() => {
@@ -117,23 +137,29 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
 
     const updateScrollInfo = () => {
       const { scrollLeft, scrollWidth, clientWidth } = container
-      const maxScroll = scrollWidth - clientWidth
+      const maxScroll = Math.max(0, scrollWidth - clientWidth)
       const progress = maxScroll > 0 ? scrollLeft / maxScroll : 0
+      const ratio = scrollWidth > 0 ? (clientWidth / scrollWidth) * 100 : 100
 
       setScrollProgress(progress)
-      setCanScroll(maxScroll > 0)
+      setThumbWidthPct(Math.max(24, Math.min(85, ratio)))
+      setCanScroll(maxScroll > 2)
+      setCanScrollLeft(scrollLeft > 2)
+      setCanScrollRight(maxScroll - scrollLeft > 2)
     }
 
-    // Initial check
+    // Initial check + post-layout check
     updateScrollInfo()
+    const rafId = requestAnimationFrame(updateScrollInfo)
 
     // Update on scroll
-    container.addEventListener('scroll', updateScrollInfo)
+    container.addEventListener('scroll', updateScrollInfo, { passive: true })
 
     // Update on resize
     window.addEventListener('resize', updateScrollInfo)
 
     return () => {
+      cancelAnimationFrame(rafId)
       container.removeEventListener('scroll', updateScrollInfo)
       window.removeEventListener('resize', updateScrollInfo)
     }
@@ -157,20 +183,20 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
         paddingLeft: 'max(16px, env(safe-area-inset-left, 16px))',
         paddingRight: 'max(16px, env(safe-area-inset-right, 16px))'
       }}>
-        <div className="text-center mb-12 md:mb-16">
+        <div className="text-center mb-8 md:mb-10">
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-gradient-amber" style={{
             fontFamily: "'Playfair Display', serif",
             letterSpacing: '1px',
             fontWeight: 700
           }}>OUR MENU</h1>
-          <div className="section-divider-enhanced mb-6"></div>
+          <div className="section-divider-enhanced mb-5"></div>
           <p className="body-text max-w-3xl mx-auto text-base md:text-lg opacity-90">
             Discover our delicious selection of food and drinks, crafted with care and passion.
           </p>
         </div>
 
         {/* Food/Drink/Happy Hours Toggle */}
-        <div className="mb-10 md:mb-14 flex justify-center">
+        <div className="mb-8 md:mb-10 flex justify-center">
           <div className="inline-flex flex-wrap sm:flex-nowrap justify-center bg-[#111111] border-2 border-white/10 rounded-2xl p-1.5 sm:p-2 gap-1.5 sm:gap-2 shadow-2xl max-w-full">
             <button
               onClick={() => handleTabChange('food')}
@@ -205,75 +231,85 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
           </div>
         </div>
 
-        {/* Premium Category Selector with Fade Edges */}
-        <div className="mb-12 md:mb-16 relative">
-          <div className="relative menu-categories-wrapper">
-            {/* Left fade gradient */}
-            <div className="absolute left-0 top-0 bottom-4 w-12 md:w-16 bg-gradient-to-r from-[#0b0b0b] to-transparent pointer-events-none z-10"></div>
+        {/* Premium Category Selector with Inline Scroll Controls */}
+        <div className="mb-8 md:mb-10 relative">
+          <div className="flex items-center gap-2 md:gap-3 menu-categories-wrapper">
+            {canScrollLeft && (
+              <button
+                type="button"
+                onClick={() => scrollCategories('left')}
+                aria-label="Scroll categories left"
+                className="shrink-0 h-10 w-10 rounded-full bg-[#141414] border border-[#F59E0B]/50 text-[#F59E0B] hover:bg-[#F59E0B] hover:text-black shadow-lg flex items-center justify-center transition-all"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+            )}
 
-            {/* Right fade gradient */}
-            <div className="absolute right-0 top-0 bottom-4 w-12 md:w-16 bg-gradient-to-l from-[#0b0b0b] to-transparent pointer-events-none z-10"></div>
+            <div className="relative flex-1 min-w-0">
+              {canScrollLeft && (
+                <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#0b0b0b] to-transparent pointer-events-none z-10" />
+              )}
+              {canScrollRight && (
+                <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0b0b0b] to-transparent pointer-events-none z-10" />
+              )}
 
-            <div
-              ref={categoryScrollRef}
-              className="flex gap-3 md:gap-4 overflow-x-auto pb-4 scrollbar-hide px-4 md:px-6 justify-start md:justify-center"
-              style={{
-                scrollbarWidth: 'none',
-                msOverflowStyle: 'none',
-                WebkitOverflowScrolling: 'touch'
-              }}
-            >
-              {filteredCategories.map((category) => (
-                <button
-                  key={category.id}
-                  data-category-id={category.id}
-                  onClick={() => setSelectedCategoryId(category.id)}
-                  className={`relative whitespace-nowrap text-sm md:text-base px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold min-h-[44px] flex-shrink-0 ${selectedCategoryId === category.id
-                      ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-[0_8px_30px_rgba(245,158,11,0.35)] scale-110'
-                      : 'bg-[#111111] border-2 border-white/10 text-[#D1D5DB] hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 hover:text-[#F59E0B] hover:scale-105'
-                    }`}
-                >
-                  {category.name}
-                  {selectedCategoryId === category.id && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-black/20 rounded-full animate-pulse"></span>
-                  )}
-                </button>
-              ))}
+              <div
+                ref={categoryScrollRef}
+                className="overflow-x-auto py-2 px-1 scrollbar-hide"
+                style={{
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  WebkitOverflowScrolling: 'touch'
+                }}
+              >
+                <div className="flex items-center gap-2.5 md:gap-3 w-max mx-auto">
+                  {filteredCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      data-category-id={category.id}
+                      onClick={() => setSelectedCategoryId(category.id)}
+                      className={`relative whitespace-nowrap text-sm md:text-base px-5 md:px-7 py-2.5 md:py-3 rounded-xl font-semibold min-h-[44px] flex-shrink-0 transition-all ${selectedCategoryId === category.id
+                          ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-[0_6px_20px_rgba(245,158,11,0.35)]'
+                          : 'bg-[#111111] border border-white/10 text-[#D1D5DB] hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 hover:text-[#F59E0B]'
+                        }`}
+                    >
+                      {category.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
+
+            {canScrollRight && (
+              <button
+                type="button"
+                onClick={() => scrollCategories('right')}
+                aria-label="Scroll categories right"
+                className="shrink-0 h-10 w-10 rounded-full bg-[#141414] border border-[#F59E0B]/50 text-[#F59E0B] hover:bg-[#F59E0B] hover:text-black shadow-lg flex items-center justify-center transition-all"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            )}
           </div>
 
-          {/* Horizontal Scroll Indicator Bar */}
+          {/* Sleek Sliding Thumb Indicator */}
           {canScroll && (
-            <div className="mt-4 px-4 md:px-0">
-              <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
-                {/* Animated background gradient */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#F59E0B]/20 to-transparent animate-pulse"></div>
-
-                {/* Scroll progress indicator */}
+            <div className="mt-3 max-w-md mx-auto px-4 md:px-0">
+              <div className="relative h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#F59E0B]/60 via-[#F59E0B] to-[#F59E0B]/60 transition-all duration-300 ease-out rounded-full"
-                  style={{ width: `${Math.max(10, scrollProgress * 100)}%` }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"></div>
-                </div>
-
-                {/* Scroll hint dots */}
-                <div className="absolute inset-0 flex items-center justify-between px-2 pointer-events-none">
-                  <div className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${scrollProgress > 0.1 ? 'bg-[#F59E0B]/40' : 'bg-[#F59E0B] animate-pulse'}`}></div>
-                  <div className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${scrollProgress > 0.5 ? 'bg-[#F59E0B]/40' : 'bg-[#F59E0B] animate-pulse'}`}></div>
-                  <div className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${scrollProgress > 0.9 ? 'bg-[#F59E0B]/40' : 'bg-[#F59E0B] animate-pulse'}`}></div>
-                </div>
+                  className="absolute top-0 h-full bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] rounded-full shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-200 ease-out"
+                  style={{
+                    width: `${thumbWidthPct}%`,
+                    left: `${scrollProgress * (100 - thumbWidthPct)}%`,
+                  }}
+                />
               </div>
 
               {/* Scroll hint text (only on mobile) */}
-              <div className="mt-2 flex items-center justify-center gap-2 md:hidden">
-                <svg className="w-4 h-4 text-[#F59E0B]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16l-4-4m0 0l4-4m-4 4h18" />
-                </svg>
-                <span className="text-xs text-[#F59E0B]/60 font-medium">Swipe to see more</span>
-                <svg className="w-4 h-4 text-[#F59E0B]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
+              <div className="mt-2 flex items-center justify-center gap-1.5 md:hidden text-xs text-[#F59E0B]/70 font-medium">
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Swipe to see more</span>
+                <ChevronRight className="w-3.5 h-3.5" />
               </div>
             </div>
           )}
@@ -281,7 +317,7 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
 
         {/* Selected Category Info */}
         {selectedCategory && (
-          <div className="mb-10 md:mb-12 pb-6 border-b border-white/10">
+          <div className="mb-8 md:mb-10 pb-5 border-b border-white/10">
             <h2 className="text-2xl md:text-3xl font-bold mb-3 text-gradient-amber" style={{
               fontFamily: "'Playfair Display', serif",
               letterSpacing: '0.5px',
