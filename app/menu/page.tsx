@@ -2,9 +2,8 @@ import { getMenuCategories, getMenuItems } from '@/lib/queries'
 import MenuClient from '@/components/MenuClient'
 import { Suspense } from 'react'
 
-// Production-ready ISR: Revalidate every 30 minutes (1800 seconds) - menu rarely changes
-// Pages cached for fast loading; updates only when menu changes
-export const revalidate = 1800
+// Revalidate every 60 seconds so menu changes from the admin panel appear promptly
+export const revalidate = 60
 
 export default async function MenuPage() {
   const categories = await getMenuCategories()

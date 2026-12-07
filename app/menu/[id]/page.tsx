@@ -5,9 +5,8 @@ import SupabaseImage from '@/components/SupabaseImage'
 import Link from 'next/link'
 import AnimatedSection from '@/components/AnimatedSection'
 
-// Production-ready ISR: Revalidate every 30 minutes (1800 seconds) - menu items rarely change
-// Cached for instant loading; updates when item changes
-export const revalidate = 1800
+// Revalidate every 60 seconds so menu item updates appear promptly
+export const revalidate = 60
 
 export default async function MenuItemDetailPage({ params }: { params: { id: string } }) {
   const item = await getMenuItemById(params.id)
