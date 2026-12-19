@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { getMenuItemById } from '@/lib/queries'
 import { notFound } from 'next/navigation'
 import { Leaf, Flame, ArrowLeft, ChefHat } from 'lucide-react'
@@ -7,6 +8,14 @@ import AnimatedSection from '@/components/AnimatedSection'
 
 // Revalidate every 60 seconds so menu item updates appear promptly
 export const revalidate = 60
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const item = await getMenuItemById(params.id)
+  return {
+    title: item?.name || 'Menu Item',
+    description: item?.description || undefined,
+  }
+}
 
 export default async function MenuItemDetailPage({ params }: { params: { id: string } }) {
   const item = await getMenuItemById(params.id)
@@ -29,7 +38,7 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
         {/* Back Button */}
         <AnimatedSection direction="left">
           <Link href="/menu" className="inline-flex items-center gap-2 mb-10 px-6 py-3 rounded-xl bg-[#111111] border border-white/10 hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 text-[#D1D5DB] hover:text-[#F59E0B] transition-all font-semibold">
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             <span>Back to Menu</span>
           </Link>
         </AnimatedSection>
@@ -58,8 +67,8 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
                       </span>
                     )}
                     {item.is_veg && (
-                      <span className="bg-green-500 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold flex items-center gap-1.5 md:gap-2 shadow-xl backdrop-blur-sm border border-white/20">
-                        <Leaf className="h-3 w-3 md:h-4 md:w-4" />
+                      <span className="bg-green-700 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold flex items-center gap-1.5 md:gap-2 shadow-xl backdrop-blur-sm border border-white/20">
+                        <Leaf className="h-3 w-3 md:h-4 md:w-4" aria-hidden="true" />
                         Vegetarian
                       </span>
                     )}
@@ -67,7 +76,7 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
                 </div>
               ) : (
                 <div className="h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] bg-gradient-to-br from-[#111111] to-[#0E0E0E] rounded-2xl flex items-center justify-center shadow-2xl border border-white/10">
-                  <ChefHat className="h-16 w-16 md:h-24 md:w-24 text-[#F59E0B] opacity-30" />
+                  <ChefHat className="h-16 w-16 md:h-24 md:w-24 text-[#F59E0B] opacity-30" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -100,12 +109,12 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
                           ${minPrice.toFixed(2)}
                         </span>
                         {minPrice !== maxPrice && (
-                          <span className="text-xl md:text-2xl body-text opacity-75">
+                          <span className="text-xl md:text-2xl body-text text-gray-300">
                             - ${maxPrice.toFixed(2)}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs md:text-sm body-text opacity-75 mt-2">Starting from</p>
+                      <p className="text-xs md:text-sm body-text text-gray-300 mt-2">Starting from</p>
                     </div>
                   ) : (
                     <div className="card-premium inline-block p-4 md:p-6">
@@ -120,7 +129,7 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               {/* Spicy Level */}
               {(item.spicy_level ?? 0) > 0 && (
                 <div className="flex items-center gap-2 md:gap-3">
-                  <div className="bg-[#F59E0B]/10 rounded-lg p-1.5 md:p-2 border border-[#F59E0B]/20">
+                  <div className="bg-[#F59E0B]/10 rounded-lg p-1.5 md:p-2 border border-[#F59E0B]/20" aria-hidden="true">
                     <Flame className="h-4 w-4 md:h-5 md:w-5 text-[#F59E0B]" />
                   </div>
                   <span className="body-text font-semibold text-sm md:text-base">
@@ -132,7 +141,7 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               {/* Description */}
               {item.description && (
                 <div className="pt-4 md:pt-6 border-t border-white/10">
-                  <h3 className="card-title mb-3 md:mb-4 text-[#F59E0B] text-lg md:text-xl">Description</h3>
+                  <h2 className="card-title mb-3 md:mb-4 text-[#F59E0B] text-lg md:text-xl">Description</h2>
                   <div className="card-premium">
                     <p className="body-text text-sm md:text-base lg:text-lg leading-relaxed">
                       {item.description}
@@ -144,15 +153,15 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               {/* Variants */}
               {hasVariants && (
                 <div className="pt-4 md:pt-6 border-t border-white/10">
-                  <h3 className="card-title mb-4 md:mb-6 text-[#F59E0B] text-lg md:text-xl">Available Sizes/Options</h3>
+                  <h2 className="card-title mb-4 md:mb-6 text-[#F59E0B] text-lg md:text-xl">Available Sizes/Options</h2>
                   <div className="space-y-3 md:space-y-4">
                     {item.menu_item_variants.map((variant: any) => (
                       <div key={variant.id} className="card-premium group hover:border-[#F59E0B]/50 p-4 md:p-6">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 md:gap-3">
                           <div className="flex-1">
-                            <h4 className="card-title mb-1 md:mb-2 text-base md:text-lg">{variant.name}</h4>
+                            <h3 className="card-title mb-1 md:mb-2 text-base md:text-lg">{variant.name}</h3>
                             {variant.description && (
-                              <p className="body-text text-xs md:text-sm opacity-75">{variant.description}</p>
+                              <p className="body-text text-xs md:text-sm text-gray-300">{variant.description}</p>
                             )}
                           </div>
                           <div className="text-left sm:text-right sm:ml-4">
@@ -190,10 +199,11 @@ export default async function MenuItemDetailPage({ params }: { params: { id: str
               <div className="section-divider mb-6 md:mb-8"></div>
             </div>
             <div className="text-center">
-              <Link href="/menu">
-                <button className="btn-amber px-6 md:px-10 py-3 md:py-4 text-base md:text-lg min-h-[44px] md:min-h-[48px] touch-manipulation">
-                  View Full Menu
-                </button>
+              <Link
+                href="/menu"
+                className="btn-amber inline-flex items-center justify-center px-6 md:px-10 py-3 md:py-4 text-base md:text-lg min-h-[44px] md:min-h-[48px] touch-manipulation"
+              >
+                View Full Menu
               </Link>
             </div>
           </div>

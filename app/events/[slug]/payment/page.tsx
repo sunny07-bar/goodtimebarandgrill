@@ -98,15 +98,15 @@ function TicketPaymentPageContent() {
 
   if (!orderId || !amount) {
     return (
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12" role="alert">
         <Card className="bar-card">
           <CardContent className="p-8 text-center">
-            <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4">Payment Error</h2>
-            <p className="text-gray-600 mb-6">
+            <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" aria-hidden="true" />
+            <h1 className="text-2xl font-bold mb-4">Payment Error</h1>
+            <p className="text-gray-300 mb-6">
               Missing order or payment information. Please try purchasing tickets again.
             </p>
-            <Button onClick={() => router.push(`/events/${safeEncodeSlug(params.slug as string)}`)}>
+            <Button type="button" onClick={() => router.push(`/events/${safeEncodeSlug(params.slug as string)}`)}>
               Back to Event
             </Button>
           </CardContent>
@@ -141,7 +141,7 @@ function TicketPaymentPageContent() {
         <Card className="bar-card shadow-2xl">
           <CardContent className="p-6 sm:p-8 md:p-12">
             <div className="text-center mb-6 sm:mb-8">
-              <Ticket className="h-12 w-12 sm:h-16 sm:w-16 bar-text-amber mx-auto mb-4" />
+              <Ticket className="h-12 w-12 sm:h-16 sm:w-16 bar-text-amber mx-auto mb-4" aria-hidden="true" />
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold heading-gradient mb-4">
                 Complete Your Payment
               </h1>
@@ -173,9 +173,9 @@ function TicketPaymentPageContent() {
             </div>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl">
+            <div role="alert" className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl">
               <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-red-800">Payment Error</p>
                   <p className="text-sm text-red-700 mt-1">{error}</p>
@@ -187,7 +187,7 @@ function TicketPaymentPageContent() {
           <div className="space-y-6">
             <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
               <div className="flex items-start gap-3">
-                <CreditCard className="h-6 w-6 text-blue-600 mt-0.5" />
+                <CreditCard className="h-6 w-6 text-blue-600 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-blue-800 mb-2">Secure Payment with Stripe</p>
                   <p className="text-sm text-blue-700">
@@ -200,18 +200,19 @@ function TicketPaymentPageContent() {
 
             <div className="space-y-4">
               <Button
+                type="button"
                 onClick={handleCheckout}
                 disabled={loading || !customerEmail}
-                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white min-h-[48px] sm:h-14 text-base sm:text-lg font-bold shadow-xl hover:shadow-2xl transition-all touch-manipulation"
+                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-black min-h-[48px] sm:h-14 text-base sm:text-lg font-bold shadow-xl hover:shadow-2xl transition-all touch-manipulation"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin inline" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin inline" aria-hidden="true" />
                     Redirecting to Payment...
                   </>
                 ) : (
                   <>
-                    <CreditCard className="mr-2 h-5 w-5 inline" />
+                    <CreditCard className="mr-2 h-5 w-5 inline" aria-hidden="true" />
                     Proceed to Secure Checkout
                   </>
                 )}
@@ -228,9 +229,9 @@ function TicketPaymentPageContent() {
               </Button>
             </div>
 
-            <div className="mt-6 text-center text-sm bar-text-muted space-y-2">
+            <div className="mt-6 text-center text-sm text-gray-300 space-y-2">
               <div className="flex items-center justify-center gap-2">
-                <Lock className="h-4 w-4" />
+                <Lock className="h-4 w-4" aria-hidden="true" />
                 <p>Your payment is secure and encrypted by Stripe</p>
               </div>
               <p>Your tickets will be confirmed once payment is completed.</p>
@@ -249,8 +250,8 @@ export default function TicketPaymentPage() {
       <div className="container mx-auto px-4 py-12">
         <Card className="bar-card">
           <CardContent className="p-8 text-center">
-            <Loader2 className="h-16 w-16 text-orange-500 mx-auto mb-4 animate-spin" />
-            <p className="text-gray-600">Loading payment page...</p>
+            <Loader2 className="h-16 w-16 text-orange-500 mx-auto mb-4 animate-spin" aria-hidden="true" />
+            <p className="text-gray-300">Loading payment page...</p>
           </CardContent>
         </Card>
       </div>

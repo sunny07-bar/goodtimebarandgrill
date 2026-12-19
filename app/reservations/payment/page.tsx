@@ -80,8 +80,11 @@ function PaymentContent() {
 
   if (!reservationId || !amount) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black text-white">
-        Missing payment details
+      <div role="alert" className="min-h-screen flex items-center justify-center bg-black text-white p-4">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-2">Payment Details Unavailable</h1>
+          <p className="text-gray-300">Missing payment details</p>
+        </div>
       </div>
     )
   }
@@ -154,9 +157,9 @@ function PaymentContent() {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+          <div role="alert" className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
             <div className="flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <p className="font-semibold text-red-800 text-sm">{error}</p>
             </div>
           </div>
@@ -175,18 +178,19 @@ function PaymentContent() {
 
         {/* CTA */}
         <button
+          type="button"
           onClick={handleCheckout}
           disabled={loading || !customerEmail}
-          className="w-full min-h-[48px] sm:h-14 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-base sm:text-lg font-bold flex items-center justify-center gap-2 mb-4 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
+          className="w-full min-h-[48px] sm:h-14 rounded-xl bg-orange-600 hover:bg-orange-700 text-black text-base sm:text-lg font-bold flex items-center justify-center gap-2 mb-4 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
         >
           {loading ? (
             <>
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
               Processing...
             </>
           ) : (
             <>
-              <CreditCard className="h-5 w-5" />
+              <CreditCard className="h-5 w-5" aria-hidden="true" />
               Proceed to Secure Checkout
             </>
           )}
@@ -194,6 +198,7 @@ function PaymentContent() {
 
         {/* CANCEL */}
         <button
+          type="button"
           onClick={() => router.back()}
           className="w-full min-h-[44px] sm:h-12 rounded-xl bg-black border border-white/10 text-white hover:bg-white/5 mb-6 text-base sm:text-lg touch-manipulation"
         >
@@ -201,9 +206,9 @@ function PaymentContent() {
         </button>
 
         {/* FOOTER */}
-        <div className="text-center text-sm text-neutral-400">
+        <div className="text-center text-sm text-gray-300">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Lock className="h-4 w-4" />
+            <Lock className="h-4 w-4" aria-hidden="true" />
             Your payment is secure and encrypted by Stripe
           </div>
           <p>Your reservation will be confirmed once payment is completed.</p>

@@ -39,6 +39,7 @@ function ReservationsPageContent() {
   const [showEmailVerification, setShowEmailVerification] = useState(false)
   const [emailVerified, setEmailVerified] = useState(false)
   const [contactPhone, setContactPhone] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   // Get today's date in YYYY-MM-DD format (Florida timezone)
   const today = getFloridaToday()
@@ -404,6 +405,32 @@ function ReservationsPageContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    const errors: Record<string, string> = {}
+    if (!formData.customerName.trim()) {
+      errors.customerName = 'Please enter your name.'
+    }
+    if (!formData.customerPhone.trim()) {
+      errors.customerPhone = 'Please enter your phone number.'
+    }
+    if (requiresEmailVerification() && !formData.customerEmail.trim()) {
+      errors.customerEmail = 'Email is required for prepaid reservations.'
+    } else if (formData.customerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.customerEmail.trim())) {
+      errors.customerEmail = 'Please enter a valid email address.'
+    }
+    if (!formData.reservationDate) {
+      errors.reservationDate = 'Please choose a reservation date.'
+    } else if (!formData.reservationTime) {
+      errors.reservationTime = 'Please select an available reservation time.'
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      const firstErrorField = Object.keys(errors)[0]
+      document.getElementById(firstErrorField)?.focus()
+      return
+    }
+    setFieldErrors({})
+
     // Check if email verification is required for pre-paid reservations
     if (requiresEmailVerification() && !emailVerified) {
       // Show email verification step
@@ -429,7 +456,7 @@ function ReservationsPageContent() {
         <div className="text-center mb-10 sm:mb-14 md:mb-18">
           <div className="inline-block px-4 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded-full mb-4 sm:mb-5 md:mb-6">
             <span className="text-xs md:text-sm font-semibold text-amber-400 uppercase tracking-wider flex items-center gap-2 justify-center">
-              <Calendar className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              <Calendar className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
               Reservations
             </span>
           </div>
@@ -451,19 +478,19 @@ function ReservationsPageContent() {
               {specialHoursInfo && (
                 <div className="mb-6 sm:mb-7 md:mb-8 p-4 sm:p-5 md:p-6 bg-gradient-to-r from-amber-500/10 via-red-500/10 to-amber-500/10 rounded-xl border border-amber-500/25 shadow-lg">
                   <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg p-2 sm:p-2.5 shadow-lg flex-shrink-0">
+                    <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg p-2 sm:p-2.5 shadow-lg flex-shrink-0" aria-hidden="true">
                       <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2 sm:mb-2.5 flex-wrap">
-                        <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-amber-400">{specialHoursInfo.title}</h3>
+                        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-amber-400">{specialHoursInfo.title}</h2>
                         <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-amber-500/20 rounded-full text-xs font-semibold text-amber-400">
                           Special Hours
                         </span>
                       </div>
                       {specialHoursInfo.time_from && specialHoursInfo.time_to && (
                         <p className="text-sm sm:text-base bar-text-light mb-2 flex items-center gap-2">
-                          <Clock className="h-4 w-4 md:h-5 md:w-5 text-amber-400 flex-shrink-0" />
+                          <Clock className="h-4 w-4 md:h-5 md:w-5 text-amber-400 flex-shrink-0" aria-hidden="true" />
                           <span className="font-semibold">
                             {formatTime(specialHoursInfo.time_from)} - {formatTime(specialHoursInfo.time_to)}
                           </span>
@@ -482,7 +509,7 @@ function ReservationsPageContent() {
               {regularHours && (
                 <div className="mb-6 sm:mb-7 md:mb-8 p-3 sm:p-4 bg-blue-500/10 rounded-xl border border-blue-500/25">
                   <div className="flex items-center gap-2 sm:gap-2.5 text-blue-400">
-                    <Info className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0" />
+                    <Info className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0" aria-hidden="true" />
                     <p className="text-xs sm:text-sm font-medium">
                       {regularHours.is_closed
                         ? 'We are closed on this day'
@@ -497,12 +524,12 @@ function ReservationsPageContent() {
               {eventsOnDate.length > 0 && (
                 <div className="mb-6 p-3 sm:p-4 md:p-5 bg-gradient-to-br from-blue-500/8 via-purple-500/8 to-blue-500/8 rounded-lg border border-blue-500/20 shadow-md backdrop-blur-sm">
                   <div className="flex items-start gap-2 sm:gap-3">
-                    <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-1.5 sm:p-2 shadow-md flex-shrink-0">
+                    <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-1.5 sm:p-2 shadow-md flex-shrink-0" aria-hidden="true">
                       <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2 sm:mb-2.5 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-bold text-blue-400">Event Scheduled</h3>
+                        <h2 className="text-sm sm:text-base font-bold text-blue-400">Event Scheduled</h2>
                         <span className="px-1.5 sm:px-2 py-0.5 bg-blue-500/20 rounded-full text-xs font-semibold text-blue-400">
                           {eventsOnDate.length} Event{eventsOnDate.length !== 1 ? 's' : ''}
                         </span>
@@ -561,7 +588,7 @@ function ReservationsPageContent() {
                             <div key={event.id} className="bg-blue-500/5 rounded-md p-2 sm:p-2.5 border border-blue-500/15">
                               <p className="font-semibold text-blue-400 mb-1 text-xs sm:text-sm truncate">{event.title}</p>
                               <p className="text-xs text-blue-300/90 mb-1 sm:mb-1.5 flex items-center gap-1">
-                                <Clock className="h-3 w-3 flex-shrink-0" />
+                                <Clock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
                                 <span>Event: {formatFloridaTime(eventStart, 'h:mm a')} - {eventEndDisplay}</span>
                               </p>
                               <p className="text-xs text-blue-400/70 mb-1 sm:mb-1.5">
@@ -579,7 +606,7 @@ function ReservationsPageContent() {
                         })}
                       </div>
                       <p className="text-xs text-blue-300/80 font-medium flex items-start gap-1.5">
-                        <AlertCircle className="h-3.5 w-3.5 text-blue-400 mt-0.5 flex-shrink-0" />
+                        <AlertCircle className="h-3.5 w-3.5 text-blue-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
                         <span>Reservations are blocked 1 hour before and after each event. Please select a time outside the blocked period or purchase event tickets.</span>
                       </p>
                     </div>
@@ -588,9 +615,9 @@ function ReservationsPageContent() {
               )}
 
               {submitStatus === 'success' && successReservationData && (
-                <div className="mb-6 p-4 sm:p-5 md:p-6 bg-green-500/10 border border-green-500/30 rounded-xl">
+                <div role="status" className="mb-6 p-4 sm:p-5 md:p-6 bg-green-500/10 border border-green-500/30 rounded-xl">
                   <div className="flex items-start gap-2 sm:gap-3 text-green-400">
-                    <CheckCircle className="h-5 w-5 md:h-6 md:w-6 mt-0.5 sm:mt-1 flex-shrink-0" />
+                    <CheckCircle className="h-5 w-5 md:h-6 md:w-6 mt-0.5 sm:mt-1 flex-shrink-0" aria-hidden="true" />
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm sm:text-base mb-2 sm:mb-3">Reservation submitted successfully!</p>
 
@@ -629,9 +656,9 @@ function ReservationsPageContent() {
               )}
 
               {submitStatus === 'error' && (
-                <div className="mb-6 p-4 sm:p-5 md:p-6 bg-red-500/10 border border-red-500/30 rounded-xl">
+                <div role="alert" className="mb-6 p-4 sm:p-5 md:p-6 bg-red-500/10 border border-red-500/30 rounded-xl">
                   <div className="flex items-center gap-2 sm:gap-3 text-red-400">
-                    <AlertCircle className="h-5 w-5 md:h-6 md:w-6 flex-shrink-0" />
+                    <AlertCircle className="h-5 w-5 md:h-6 md:w-6 flex-shrink-0" aria-hidden="true" />
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm sm:text-base">Reservation Error</p>
                       <p className="text-red-300 mt-1 text-xs sm:text-sm break-words">
@@ -663,11 +690,22 @@ function ReservationsPageContent() {
                     <Input
                       id="customerName"
                       required
+                      autoComplete="name"
+                      aria-invalid={Boolean(fieldErrors.customerName)}
+                      aria-describedby={fieldErrors.customerName ? 'customerName-error' : undefined}
                       value={formData.customerName}
-                      onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200 placeholder:text-gray-500 focus:border-red-500/40"
+                      onChange={(e) => {
+                        setFormData({ ...formData, customerName: e.target.value })
+                        if (fieldErrors.customerName) setFieldErrors((prev) => ({ ...prev, customerName: '' }))
+                      }}
+                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400 focus:border-[#F59E0B]"
                       placeholder="Your full name"
                     />
+                    {fieldErrors.customerName && (
+                      <p id="customerName-error" role="alert" className="text-xs text-red-400 mt-1">
+                        {fieldErrors.customerName}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -678,11 +716,22 @@ function ReservationsPageContent() {
                       id="customerPhone"
                       required
                       type="tel"
+                      autoComplete="tel"
+                      aria-invalid={Boolean(fieldErrors.customerPhone)}
+                      aria-describedby={fieldErrors.customerPhone ? 'customerPhone-error' : undefined}
                       value={formData.customerPhone}
-                      onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200 placeholder:text-gray-500 focus:border-red-500/40"
+                      onChange={(e) => {
+                        setFormData({ ...formData, customerPhone: e.target.value })
+                        if (fieldErrors.customerPhone) setFieldErrors((prev) => ({ ...prev, customerPhone: '' }))
+                      }}
+                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400 focus:border-[#F59E0B]"
                       placeholder="(321) 555-0123"
                     />
+                    {fieldErrors.customerPhone && (
+                      <p id="customerPhone-error" role="alert" className="text-xs text-red-400 mt-1">
+                        {fieldErrors.customerPhone}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -694,12 +743,23 @@ function ReservationsPageContent() {
                   <Input
                     id="customerEmail"
                     type="email"
+                    autoComplete="email"
                     required={requiresEmailVerification()}
+                    aria-invalid={Boolean(fieldErrors.customerEmail)}
+                    aria-describedby={fieldErrors.customerEmail ? 'customerEmail-error' : undefined}
                     value={formData.customerEmail}
-                    onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                    className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200 placeholder:text-gray-500 focus:border-red-500/40"
+                    onChange={(e) => {
+                      setFormData({ ...formData, customerEmail: e.target.value })
+                      if (fieldErrors.customerEmail) setFieldErrors((prev) => ({ ...prev, customerEmail: '' }))
+                    }}
+                    className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400 focus:border-[#F59E0B]"
                     placeholder="your.email@example.com"
                   />
+                  {fieldErrors.customerEmail && (
+                    <p id="customerEmail-error" role="alert" className="text-xs text-red-400 mt-1">
+                      {fieldErrors.customerEmail}
+                    </p>
+                  )}
                   {requiresEmailVerification() && (
                     <p className="text-xs text-amber-400 mt-1">
                       Email is required for paid reservations (prepayment required)
@@ -712,7 +772,7 @@ function ReservationsPageContent() {
                   {/* Date */}
                   <div>
                     <Label htmlFor="reservationDate" className="text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2 block flex items-center gap-1.5 sm:gap-2">
-                      <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                      <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" aria-hidden="true" />
                       Date *
                     </Label>
                     <Input
@@ -720,49 +780,65 @@ function ReservationsPageContent() {
                       required
                       type="date"
                       min={today}
+                      aria-invalid={Boolean(fieldErrors.reservationDate)}
+                      aria-describedby={fieldErrors.reservationDate ? 'reservationDate-error' : undefined}
                       value={formData.reservationDate}
                       onChange={(e) => {
                         const selectedDate = e.target.value
+                        if (fieldErrors.reservationDate || fieldErrors.reservationTime) {
+                          setFieldErrors((prev) => ({ ...prev, reservationDate: '', reservationTime: '' }))
+                        }
                         if (selectedDate) {
                           setFormData({ ...formData, reservationDate: selectedDate, reservationTime: '' })
                         } else {
                           setFormData({ ...formData, reservationDate: '', reservationTime: '' })
                         }
                       }}
-                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200 focus:border-red-500/40"
+                      className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 focus:border-[#F59E0B]"
                       lang="en-US"
                     />
+                    {fieldErrors.reservationDate && (
+                      <p id="reservationDate-error" role="alert" className="text-xs text-red-400 mt-1">
+                        {fieldErrors.reservationDate}
+                      </p>
+                    )}
                   </div>
 
                   {/* Time */}
                   <div>
                     <Label htmlFor="reservationTime" className="text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2 block flex items-center gap-1.5 sm:gap-2">
-                      <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                      <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" aria-hidden="true" />
                       Time *
                     </Label>
                     {!formData.reservationDate ? (
-                      <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border rounded-lg bg-[hsl(220,14%,18%)] border-red-500/20">
-                        <span className="text-xs sm:text-sm text-gray-500">Select date first</span>
+                      <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border rounded-lg bg-[hsl(220,14%,18%)] border-white/40">
+                        <span className="text-xs sm:text-sm text-gray-300">Select date first</span>
                       </div>
                     ) : loadingSlots ? (
-                      <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border rounded-lg bg-[hsl(220,14%,18%)] border-red-500/20">
-                        <span className="text-xs sm:text-sm text-gray-500">Loading...</span>
+                      <div role="status" aria-live="polite" className="h-10 sm:h-11 md:h-12 flex items-center justify-center border rounded-lg bg-[hsl(220,14%,18%)] border-white/40">
+                        <span className="text-xs sm:text-sm text-gray-300">Loading...</span>
                       </div>
                     ) : availabilityError ? (
-                      <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border-2 border-red-500/30 rounded-lg bg-red-500/10">
+                      <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border-2 border-red-500/40 rounded-lg bg-red-500/10">
                         <span className="text-xs sm:text-sm text-red-400 font-medium text-center px-2">
                           Error
                         </span>
                       </div>
                     ) : availableSlots.length > 0 ? (
-                      <select
-                        id="reservationTime"
-                        required
-                        value={formData.reservationTime}
-                        onChange={(e) => setFormData({ ...formData, reservationTime: e.target.value })}
-                        className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-transparent bg-[hsl(220,14%,18%)] text-white border-red-500/20"
-                      >
-                        <option value="">Select time</option>
+                      <>
+                        <select
+                          id="reservationTime"
+                          required
+                          aria-invalid={Boolean(fieldErrors.reservationTime)}
+                          aria-describedby={fieldErrors.reservationTime ? 'reservationTime-error' : undefined}
+                          value={formData.reservationTime}
+                          onChange={(e) => {
+                            setFormData({ ...formData, reservationTime: e.target.value })
+                            if (fieldErrors.reservationTime) setFieldErrors((prev) => ({ ...prev, reservationTime: '' }))
+                          }}
+                          className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus:border-[#F59E0B] bg-[hsl(220,14%,18%)] text-white border-white/40"
+                        >
+                          <option value="">Select time</option>
                         {availableSlots.map((slot) => {
                           const requiresSpecialHoursPayment = specialHoursInfo && isTimeSlotRequiringPrepayment(slot, specialHoursInfo)
                           const requiresEventPayment = eventsOnDate.some(event => {
@@ -789,7 +865,13 @@ function ReservationsPageContent() {
                             </option>
                           )
                         })}
-                      </select>
+                        </select>
+                        {fieldErrors.reservationTime && (
+                          <p id="reservationTime-error" role="alert" className="text-xs text-red-400 mt-1">
+                            {fieldErrors.reservationTime}
+                          </p>
+                        )}
+                      </>
                     ) : (
                       <div className="h-10 sm:h-11 md:h-12 flex items-center justify-center border-2 border-red-500/30 rounded-lg bg-red-500/10">
                         <span className="text-xs sm:text-sm text-red-400 font-medium text-center px-2">
@@ -806,13 +888,14 @@ function ReservationsPageContent() {
                   {/* Guests */}
                   <div>
                     <Label htmlFor="guestsCount" className="text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2 block flex items-center gap-1.5 sm:gap-2">
-                      <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                      <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" aria-hidden="true" />
                       Guests *
                     </Label>
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
+                        aria-label="Decrease guest count"
                         onClick={() => setFormData({
                           ...formData,
                           guestsCount: Math.max(1, formData.guestsCount - 1)
@@ -832,11 +915,12 @@ function ReservationsPageContent() {
                           ...formData,
                           guestsCount: parseInt(e.target.value) || 1
                         })}
-                        className="h-10 sm:h-11 md:h-12 flex-1 text-center text-base sm:text-lg font-bold bg-[hsl(220,14%,18%)] border-red-500/20"
+                        className="h-10 sm:h-11 md:h-12 flex-1 text-center text-base sm:text-lg font-bold bg-[hsl(220,14%,18%)] border-white/40"
                       />
                       <Button
                         type="button"
                         variant="outline"
+                        aria-label="Increase guest count"
                         onClick={() => setFormData({
                           ...formData,
                           guestsCount: Math.min(12, formData.guestsCount + 1)
@@ -852,7 +936,7 @@ function ReservationsPageContent() {
                 {/* Area - Full width */}
                 <div>
                   <Label htmlFor="area" className="text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2 block flex items-center gap-1.5 sm:gap-2">
-                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" aria-hidden="true" />
                     Preferred Area *
                   </Label>
                   <select
@@ -860,7 +944,7 @@ function ReservationsPageContent() {
                     required
                     value={formData.area}
                     disabled
-                    className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-transparent bg-[hsl(220,14%,18%)] text-white border-red-500/20 opacity-75 cursor-not-allowed"
+                    className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] bg-[hsl(220,14%,18%)] text-white border-white/40 opacity-85 cursor-not-allowed"
                   >
                     <option value="Restaurant">Restaurant</option>
                   </select>
@@ -884,7 +968,7 @@ function ReservationsPageContent() {
                           onChange={(e) =>
                             setCustomFields({ ...customFields, [field.field_key]: e.target.value })
                           }
-                          className="text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200"
+                          className="text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400"
                           placeholder={field.field_label}
                         />
                       ) : field.field_type === 'select' ? (
@@ -895,7 +979,7 @@ function ReservationsPageContent() {
                           onChange={(e) =>
                             setCustomFields({ ...customFields, [field.field_key]: e.target.value })
                           }
-                          className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-[hsl(220,14%,18%)] text-white border-red-500/20"
+                          className="w-full h-10 sm:h-11 md:h-12 rounded-lg border px-3 sm:px-4 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] bg-[hsl(220,14%,18%)] text-white border-white/40"
                         >
                           <option value="">Select {field.field_label}</option>
                           {field.field_options?.map((option: string) => (
@@ -913,7 +997,7 @@ function ReservationsPageContent() {
                           onChange={(e) =>
                             setCustomFields({ ...customFields, [field.field_key]: e.target.value })
                           }
-                          className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200"
+                          className="h-10 sm:h-11 md:h-12 text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400"
                           placeholder={field.field_label}
                         />
                       )}
@@ -930,7 +1014,7 @@ function ReservationsPageContent() {
                     rows={4}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="text-sm sm:text-base bg-[hsl(220,14%,18%)] border-red-500/20 text-gray-200"
+                    className="text-sm sm:text-base bg-[hsl(220,14%,18%)] border-white/40 text-gray-200 placeholder:text-gray-400"
                     placeholder="Any dietary restrictions, special occasions, or preferences..."
                   />
                 </div>
@@ -941,7 +1025,7 @@ function ReservationsPageContent() {
                   isTimeWithinSpecialHours(formData.reservationTime, specialHoursInfo) && (
                     <div className="p-4 sm:p-5 md:p-6 bg-gradient-to-r from-yellow-50/10 to-amber-50/10 border-2 border-yellow-500/30 rounded-xl sm:rounded-2xl">
                       <div className="flex items-start gap-2 sm:gap-3">
-                        <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-400 mt-0.5 flex-shrink-0" />
+                        <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
                         <div className="flex-1 min-w-0">
                           <p className="font-bold text-yellow-400 mb-1 text-sm sm:text-base">Prepayment Required</p>
                           <p className="text-xs sm:text-sm text-yellow-300/90">
@@ -975,16 +1059,16 @@ function ReservationsPageContent() {
                 <Button
                   type="submit"
                   disabled={isSubmitting || loadingSlots || (availableSlots.length === 0 && !!formData.reservationDate)}
-                  className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all font-bold text-sm sm:text-base md:text-lg h-12 sm:h-14 md:h-16 rounded-xl sm:rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all font-bold text-sm sm:text-base md:text-lg h-12 sm:h-14 md:h-16 rounded-xl sm:rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
-                      <span className="animate-spin mr-2">⏳</span>
+                      <span className="animate-spin mr-2" aria-hidden="true">⏳</span>
                       Submitting...
                     </>
                   ) : (
                     <>
-                      <CheckCircle className="mr-2 h-4 w-4 sm:h-5 sm:w-5 inline" />
+                      <CheckCircle className="mr-2 h-4 w-4 sm:h-5 sm:w-5 inline" aria-hidden="true" />
                       Submit Reservation
                     </>
                   )}
@@ -1001,7 +1085,7 @@ function ReservationsPageContent() {
     <div className="space-y-3 sm:space-y-4">
       
       <div className="flex items-start gap-2 sm:gap-3">
-        <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" />
+        <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-amber-400 text-sm sm:text-base">
             Reservation Policy
@@ -1014,7 +1098,7 @@ function ReservationsPageContent() {
       </div>
 
       <div className="flex items-start gap-2 sm:gap-3">
-        <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" />
+        <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-amber-400 text-sm sm:text-base">
             Minimum Spend
@@ -1026,7 +1110,7 @@ function ReservationsPageContent() {
       </div>
 
       <div className="flex items-start gap-2 sm:gap-3">
-        <Users className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" />
+        <Users className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-amber-400 text-sm sm:text-base">
             Large Parties

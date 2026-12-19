@@ -4,12 +4,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Menu, X } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export default function Header() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const mobileToggleRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,6 +19,18 @@ export default function Header() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false)
+        mobileToggleRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileMenuOpen])
 
   const isActive = (path: string) => {
     if (path === '/') {
@@ -33,7 +46,7 @@ export default function Header() {
         ? 'bg-[#0E0E0E]/98 backdrop-blur-xl border-b border-white/10 shadow-2xl glass-effect' 
         : 'bg-[#0E0E0E]/98 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border-b border-white/10 lg:border-b-0'
     }`}>
-      <nav className="relative">
+      <nav aria-label="Main navigation" className="relative">
         <div className="container-global">
           <div className="flex items-center justify-between h-20 md:h-24">
             {/* Desktop Navigation */}
@@ -129,23 +142,25 @@ export default function Header() {
                   <span className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-8 h-0.5 bg-[#F59E0B] rounded-full animate-pulse-custom"></span>
                 )}
               </Link>
-              <Link href="/reservations">
-                <button className="btn-amber-sm ml-3">
-                  Book Table
-                </button>
+              <Link href="/reservations" className="btn-amber-sm ml-3 inline-flex items-center justify-center">
+                Book Table
               </Link>
             </div>
 
             {/* Mobile Menu Button */}
             <button
-              className="lg:hidden text-[#D1D5DB] hover:text-[#F59E0B] transition-colors z-10"
+              ref={mobileToggleRef}
+              type="button"
+              className="lg:hidden text-[#D1D5DB] hover:text-[#F59E0B] transition-colors z-10 p-2 rounded-lg"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileMenuOpen ? (
-                <X className="h-6 w-6" />
+                <X aria-hidden="true" className="h-6 w-6" />
               ) : (
-                <Menu className="h-6 w-6" />
+                <Menu aria-hidden="true" className="h-6 w-6" />
               )}
             </button>
           </div>
@@ -153,7 +168,7 @@ export default function Header() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 bg-[#0E0E0E]/95 backdrop-blur-xl border-t border-white/10 shadow-xl animate-fade-in-down">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="lg:hidden absolute top-full left-0 right-0 bg-[#0E0E0E]/95 backdrop-blur-xl border-t border-white/10 shadow-xl animate-fade-in-down">
             <div className="container-global py-6 space-y-2">
               <Link 
                 href="/" 
@@ -218,13 +233,15 @@ export default function Header() {
               >
                 CONTACT
               </Link>
-              <Link href="/reservations" onClick={() => setMobileMenuOpen(false)}>
-                <button className="btn-amber w-full mt-4">
-                  Book Table
-                </button>
+              <Link
+                href="/reservations"
+                onClick={() => setMobileMenuOpen(false)}
+                className="btn-amber w-full mt-4 inline-flex items-center justify-center text-center"
+              >
+                Book Table
               </Link>
             </div>
-          </div>
+          </nav>
         )}
       </nav>
     </header>

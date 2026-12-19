@@ -62,11 +62,11 @@ function PaymentSuccessContent() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12" role="status" aria-live="polite">
         <Card className="bar-card max-w-2xl mx-auto">
           <CardContent className="p-8 text-center">
-            <Loader2 className="h-16 w-16 text-orange-500 mx-auto mb-4 animate-spin" />
-            <p className="text-gray-600">Verifying your payment...</p>
+            <Loader2 className="h-16 w-16 text-orange-400 mx-auto mb-4 animate-spin" aria-hidden="true" />
+            <p className="text-gray-300">Verifying your payment...</p>
           </CardContent>
         </Card>
       </div>
@@ -75,13 +75,13 @@ function PaymentSuccessContent() {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12" role="alert">
         <Card className="bar-card max-w-2xl mx-auto">
           <CardContent className="p-8 text-center">
-            <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4">Payment Verification Error</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
-            <Button onClick={() => router.push('/reservations')}>
+            <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" aria-hidden="true" />
+            <h1 className="text-2xl font-bold mb-4">Payment Verification Error</h1>
+            <p className="text-gray-300 mb-6">{error}</p>
+            <Button type="button" onClick={() => router.push('/reservations')}>
               Back to Reservations
             </Button>
           </CardContent>
@@ -94,11 +94,11 @@ function PaymentSuccessContent() {
     <div className="container mx-auto px-4 py-12">
       <Card className="bar-card max-w-2xl mx-auto shadow-2xl">
         <CardContent className="p-8 md:p-12 text-center">
-          <CheckCircle className="h-20 w-20 text-green-500 mx-auto mb-6" />
+          <CheckCircle className="h-20 w-20 text-green-400 mx-auto mb-6" aria-hidden="true" />
           <h1 className="text-3xl md:text-4xl font-extrabold heading-gradient mb-4">
             Prepayment Successful!
           </h1>
-          <p className="text-lg bar-text-muted mb-8">
+          <p className="text-lg text-gray-300 mb-8">
             Your prepayment has been processed successfully. Your reservation is being confirmed...
           </p>
           
@@ -140,16 +140,17 @@ function PaymentSuccessContent() {
           )}
           
           <div className="flex items-center justify-center gap-2 mb-8">
-            <Calendar className="h-5 w-5 text-orange-500" />
-            <p className="text-sm bar-text-muted">
+            <Calendar className="h-5 w-5 text-orange-400" aria-hidden="true" />
+            <p className="text-sm text-gray-300">
               {reservationData?.customer_email 
                 ? `Confirmation email sent to ${reservationData.customer_email}`
                 : 'You will receive a confirmation email shortly.'}
             </p>
           </div>
           <Button
+            type="button"
             onClick={() => router.push('/reservations')}
-            className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
+            className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-black font-bold"
           >
             Back to Reservations
           </Button>
@@ -162,11 +163,11 @@ function PaymentSuccessContent() {
 export default function PaymentSuccessPage() {
   return (
     <Suspense fallback={
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12" role="status" aria-live="polite">
         <Card className="bar-card max-w-2xl mx-auto">
           <CardContent className="p-8 text-center">
-            <Loader2 className="h-16 w-16 text-orange-500 mx-auto mb-4 animate-spin" />
-            <p className="text-gray-600">Loading...</p>
+            <Loader2 className="h-16 w-16 text-orange-400 mx-auto mb-4 animate-spin" aria-hidden="true" />
+            <p className="text-gray-300">Loading...</p>
           </CardContent>
         </Card>
       </div>

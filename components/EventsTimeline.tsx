@@ -299,7 +299,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
     return (
       <div className="text-center py-16 md:py-20">
         <div className="card-dark max-w-md mx-auto">
-          <Calendar className="h-14 w-14 md:h-16 md:w-16 text-[#F59E0B] mx-auto mb-4 opacity-60" />
+          <Calendar className="h-14 w-14 md:h-16 md:w-16 text-[#F59E0B] mx-auto mb-4 opacity-60" aria-hidden="true" />
           <p className="body-text text-center">No events scheduled at the moment. Check back soon!</p>
         </div>
       </div>
@@ -324,11 +324,13 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
           <div className="mb-8 md:mb-12">
             {/* Mobile: Horizontal scrollable */}
             <div className="md:hidden overflow-x-auto pb-3 scrollbar-hide -mx-4 px-4">
-              <div className="flex gap-2 min-w-max">
+              <div className="flex gap-2 min-w-max" role="group" aria-label="Filter events by month">
                 {availableMonths.map((month) => (
                   <button
+                    type="button"
                     key={month.key}
                     onClick={() => handleMonthToggle(month.key)}
+                    aria-pressed={selectedMonthKey === month.key}
                     className={`relative px-3.5 py-2 rounded-lg font-bold text-xs whitespace-nowrap transition-all duration-300 flex-shrink-0 ${
                       selectedMonthKey === month.key
                         ? 'bg-[#F59E0B] text-black scale-105 shadow-lg shadow-[#F59E0B]/30 z-10'
@@ -339,14 +341,14 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                       <span>{month.monthName.slice(0, 3)}</span>
                       <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
                         selectedMonthKey === month.key
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-black/15 text-black'
                           : 'bg-[#F59E0B]/20 text-[#F59E0B]'
                       }`}>
                         {month.events.length}
                       </span>
                     </span>
                     {selectedMonthKey === month.key && (
-                      <div className="absolute -bottom-0.5 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-[#F59E0B] rounded-full"></div>
+                      <div className="absolute -bottom-0.5 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-[#F59E0B] rounded-full" aria-hidden="true"></div>
                     )}
                   </button>
                 ))}
@@ -354,11 +356,13 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
             </div>
             
             {/* Desktop: Centered wrap */}
-            <div className="hidden md:flex flex-wrap gap-2.5 md:gap-3 justify-center">
+            <div className="hidden md:flex flex-wrap gap-2.5 md:gap-3 justify-center" role="group" aria-label="Filter events by month">
               {availableMonths.map((month) => (
                 <button
+                  type="button"
                   key={month.key}
                   onClick={() => handleMonthToggle(month.key)}
+                  aria-pressed={selectedMonthKey === month.key}
                   className={`relative px-5 md:px-7 py-2.5 md:py-3.5 rounded-xl font-bold text-sm md:text-base whitespace-nowrap transition-all duration-300 transform ${
                     selectedMonthKey === month.key
                       ? 'bg-[#F59E0B] text-black scale-105 shadow-lg shadow-[#F59E0B]/30 z-10'
@@ -369,14 +373,14 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                     <span>{month.monthName}</span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                       selectedMonthKey === month.key
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-black/15 text-black'
                         : 'bg-[#F59E0B]/20 text-[#F59E0B]'
                     }`}>
                       {month.events.length}
                     </span>
                   </span>
                   {selectedMonthKey === month.key && (
-                    <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-[#F59E0B] rounded-full"></div>
+                    <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-[#F59E0B] rounded-full" aria-hidden="true"></div>
                   )}
                 </button>
               ))}
@@ -465,7 +469,11 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                           </div>
 
                           {/* Event Image - Smaller on mobile */}
-                          <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="flex-1 max-w-[120px]">
+                          <Link
+                            href={`/events/${safeEncodeSlug(event.slug)}`}
+                            aria-label={`View details for ${event.title}`}
+                            className="flex-1 max-w-[120px]"
+                          >
                             <div className="relative aspect-square rounded-lg overflow-hidden group">
                               {event.image_path ? (
                                 <SupabaseImage
@@ -477,7 +485,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 />
                               ) : (
                                 <div className="w-full h-full bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center">
-                                  <Calendar className="h-6 w-6 text-[#F59E0B] opacity-50" />
+                                  <Calendar className="h-6 w-6 text-[#F59E0B] opacity-50" aria-hidden="true" />
                                 </div>
                               )}
                             </div>
@@ -489,7 +497,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                           <h4 className="card-title text-lg">{event.title}</h4>
                           
                           <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-[#F59E0B]" />
+                            <Clock className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                             <span className="text-sm text-[#F59E0B] font-semibold">
                               {formatTime(event.event_start)}
                               {eventEnd && ` - ${formatTime(event.event_end)}`}
@@ -498,7 +506,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                           {event.location && (
                             <div className="flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-gray-400" />
+                              <MapPin className="h-4 w-4 text-gray-300" aria-hidden="true" />
                               <span className="text-sm body-text">{event.location}</span>
                             </div>
                           )}
@@ -509,7 +517,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                           {(event.base_ticket_price || (event.event_tickets && event.event_tickets.length > 0)) && (
                             <div className="flex items-center gap-2">
-                              <Ticket className="h-4 w-4 text-[#F59E0B]" />
+                              <Ticket className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                               <span className="text-sm font-semibold price-amber">
                                 {event.base_ticket_price 
                                   ? `${event.ticket_currency === 'USD' ? '$' : '$'}${parseFloat(event.base_ticket_price.toString()).toFixed(2)}`
@@ -526,11 +534,10 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                             {event.action_button_type === 'reservation' && (
                               <Link 
                                 href={`/reservations?eventDate=${format(floridaDate, 'yyyy-MM-dd')}&eventTime=${format(floridaDate, 'HH:mm')}`}
-                                className="block"
+                                className="btn-amber-sm block w-full text-center text-sm"
                               >
-                                <button className="btn-amber-sm w-full text-sm">
-                                  Make a Reservation
-                                </button>
+                                Make a Reservation
+                                <span className="sr-only"> for {event.title}</span>
                               </Link>
                             )}
                             
@@ -539,20 +546,18 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 href={event.ticket_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="block"
+                                className="btn-amber-sm w-full text-sm flex items-center justify-center gap-2"
                               >
-                                <button className="btn-amber-sm w-full text-sm flex items-center justify-center gap-2">
-                                  Get Tickets <ExternalLink className="h-3.5 w-3.5" />
-                                </button>
+                                Get Tickets <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span className="sr-only"> for {event.title} (opens in a new tab)</span>
                               </a>
                             )}
                             
                             {/* For custom_tickets, show View Details button to go inside event */}
                             {(event.action_button_type === 'custom_tickets' || !event.action_button_type) && (
-                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="block">
-                                <button className="btn-amber-sm w-full text-sm">
-                                  View Details <ArrowRight className="ml-2 h-3.5 w-3.5 inline" />
-                                </button>
+                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="btn-amber-sm flex items-center justify-center w-full text-sm">
+                                View Details <ArrowRight className="ml-2 h-3.5 w-3.5 inline" aria-hidden="true" />
+                                <span className="sr-only"> for {event.title}</span>
                               </Link>
                             )}
                           </div>
@@ -570,7 +575,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                             <div className="text-3xl font-extrabold text-[#F59E0B] mb-1">
                               {eventDate.day}
                             </div>
-                            <div className="text-sm font-medium text-gray-400 uppercase">
+                            <div className="text-sm font-medium text-gray-300 uppercase">
                               {eventDate.month}
                             </div>
                           </div>
@@ -581,7 +586,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                           <h4 className="card-title text-xl">{event.title}</h4>
                           
                           <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-[#F59E0B]" />
+                            <Clock className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                             <span className="text-sm text-[#F59E0B] font-semibold">
                               {formatTime(event.event_start)}
                               {eventEnd && ` - ${formatTime(event.event_end)}`}
@@ -590,7 +595,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                           {event.location && (
                             <div className="flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-gray-400" />
+                              <MapPin className="h-4 w-4 text-gray-300" aria-hidden="true" />
                               <span className="text-sm body-text">{event.location}</span>
                             </div>
                           )}
@@ -601,7 +606,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                           {(event.base_ticket_price || (event.event_tickets && event.event_tickets.length > 0)) && (
                             <div className="flex items-center gap-2">
-                              <Ticket className="h-4 w-4 text-[#F59E0B]" />
+                              <Ticket className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                               <span className="text-sm font-semibold price-amber">
                                 {event.base_ticket_price 
                                   ? `${event.ticket_currency === 'USD' ? '$' : '$'}${parseFloat(event.base_ticket_price.toString()).toFixed(2)}`
@@ -618,11 +623,10 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                             {event.action_button_type === 'reservation' && (
                               <Link 
                                 href={`/reservations?eventDate=${format(floridaDate, 'yyyy-MM-dd')}&eventTime=${format(floridaDate, 'HH:mm')}`}
-                                className="inline-block"
+                                className="btn-amber-sm inline-flex items-center gap-2 text-sm"
                               >
-                                <button className="btn-amber-sm inline-flex items-center gap-2 text-sm">
-                                  Make a Reservation
-                                </button>
+                                Make a Reservation
+                                <span className="sr-only"> for {event.title}</span>
                               </Link>
                             )}
                             
@@ -631,20 +635,18 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 href={event.ticket_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-block"
+                                className="btn-amber-sm inline-flex items-center gap-2 text-sm"
                               >
-                                <button className="btn-amber-sm inline-flex items-center gap-2 text-sm">
-                                  Get Tickets <ExternalLink className="h-4 w-4" />
-                                </button>
+                                Get Tickets <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                <span className="sr-only"> for {event.title} (opens in a new tab)</span>
                               </a>
                             )}
                             
                             {/* For custom_tickets, show View Details button to go inside event */}
                             {(event.action_button_type === 'custom_tickets' || !event.action_button_type) && (
-                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="inline-block">
-                                <button className="btn-amber-sm inline-flex items-center gap-2 text-sm">
-                                  View Details <ArrowRight className="h-4 w-4" />
-                                </button>
+                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="btn-amber-sm inline-flex items-center gap-2 text-sm">
+                                View Details <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                <span className="sr-only"> for {event.title}</span>
                               </Link>
                             )}
                           </div>
@@ -652,7 +654,10 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                         {/* Image Section */}
                         <div className={`col-span-3 ${isEven ? 'order-3' : 'order-1'}`}>
-                          <Link href={`/events/${safeEncodeSlug(event.slug)}`}>
+                          <Link
+                            href={`/events/${safeEncodeSlug(event.slug)}`}
+                            aria-label={`View details for ${event.title}`}
+                          >
                             <div className="relative aspect-[4/5] rounded-xl overflow-hidden group cursor-pointer">
                               {event.image_path ? (
                                 <SupabaseImage
@@ -664,7 +669,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 />
                               ) : (
                                 <div className="w-full h-full bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center">
-                                  <Calendar className="h-12 w-12 text-[#F59E0B] opacity-50" />
+                                  <Calendar className="h-12 w-12 text-[#F59E0B] opacity-50" aria-hidden="true" />
                                 </div>
                               )}
                               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -685,7 +690,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
       {selectedMonthKey && currentMonthEvents.length === 0 && (
         <div className="text-center py-12 md:py-16">
           <div className="card-dark max-w-md mx-auto">
-            <Calendar className="h-12 w-12 md:h-14 md:w-14 text-[#F59E0B] mx-auto mb-4 opacity-60" />
+            <Calendar className="h-12 w-12 md:h-14 md:w-14 text-[#F59E0B] mx-auto mb-4 opacity-60" aria-hidden="true" />
             <p className="body-text text-center">
               No events scheduled for {selectedMonthInfo?.monthName} {selectedMonthInfo?.year}.
             </p>

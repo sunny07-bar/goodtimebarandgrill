@@ -41,7 +41,14 @@ export default function RouteLoader() {
   if (!loading) return null
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-1 z-[9999] bg-[#111111] overflow-hidden">
+    <div
+      role="progressbar"
+      aria-label="Page loading"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+      className="fixed top-0 left-0 right-0 h-1 z-[9999] bg-[#111111] overflow-hidden"
+    >
       <div 
         className="h-full bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#F59E0B] transition-all duration-300 ease-out relative"
         style={{ width: `${progress}%` }}

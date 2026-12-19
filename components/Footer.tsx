@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react'
 
 // Helper to extract username/url
@@ -54,17 +54,18 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
   return (
     <footer className="footer-dark pt-10 pb-6 animate-fade-in-up">
       <div className="container-global">
+        <h2 className="sr-only">Restaurant Location, Contact, and Social Links</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 mb-6">
           {/* Address & Contact */}
           <div className="animate-fade-in-up stagger-1">
             <h3 className="card-title mb-2">Location</h3>
             <div className="space-y-1.5">
               <div className="flex items-start gap-2 text-sm text-[#D1D5DB]">
-                <MapPin className="h-4 w-4 text-[#F59E0B] flex-shrink-0 mt-0.5" />
+                <MapPin aria-hidden="true" className="h-4 w-4 text-[#F59E0B] flex-shrink-0 mt-0.5" />
                 <p>{siteInfo.address}</p>
               </div>
               <div className="flex items-center gap-2 text-sm text-[#D1D5DB]">
-                <Phone className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                <Phone aria-hidden="true" className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
                 <a
                   href={`tel:${siteInfo.phone.replace(/\D/g, '')}`}
                   className="hover:text-[#F59E0B] transition-colors"
@@ -73,7 +74,7 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
                 </a>
               </div>
               <div className="flex items-center gap-2 text-sm text-[#D1D5DB]">
-                <Mail className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                <Mail aria-hidden="true" className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
                 <a
                   href={`mailto:${siteInfo.email}`}
                   className="hover:text-[#F59E0B] transition-colors break-all"
@@ -94,10 +95,11 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-[#D1D5DB] hover:text-[#F59E0B] transition-colors"
-                  aria-label="Instagram"
                 >
-                  <Instagram className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                  <Instagram aria-hidden="true" className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                  <span className="sr-only">Instagram: </span>
                   <span>@{siteInfo.instagram_user_id}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               )}
               {siteInfo.facebook_user_id && (
@@ -106,10 +108,11 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-[#D1D5DB] hover:text-[#F59E0B] transition-colors"
-                  aria-label="Facebook"
                 >
-                  <Facebook className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                  <Facebook aria-hidden="true" className="h-4 w-4 text-[#F59E0B] flex-shrink-0" />
+                  <span className="sr-only">Facebook: </span>
                   <span>{siteInfo.facebook_user_id}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               )}
               {siteInfo.tiktok_user_id && (
@@ -118,9 +121,9 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-[#D1D5DB] hover:text-[#F59E0B] transition-colors"
-                  aria-label="TikTok"
                 >
                   <svg
+                    aria-hidden="true"
                     className="h-4 w-4 text-[#F59E0B] flex-shrink-0"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -131,18 +134,26 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
                   >
                     <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
                   </svg>
+                  <span className="sr-only">TikTok: </span>
                   <span>@{siteInfo.tiktok_user_id}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               )}
             </div>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-white/10 pt-6 mt-6 text-center">
-          <p className="text-xs text-[#D1D5DB] opacity-70">
+        {/* Copyright & Accessibility */}
+        <div className="border-t border-white/10 pt-6 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
+          <p className="text-xs text-gray-300">
             &copy; {new Date().getFullYear()} {siteInfo.restaurant_name || 'Good Times Bar & Grill'}. All rights reserved.
           </p>
+          <Link
+            href="/accessibility"
+            className="text-xs text-[#F59E0B] hover:text-[#FCD34D] underline underline-offset-4 transition-colors"
+          >
+            Accessibility Statement
+          </Link>
         </div>
       </div>
     </footer>

@@ -2,8 +2,9 @@
 
 export default function LoadingSpinner() {
   return (
-    <div className="flex items-center justify-center min-h-[400px]">
-      <div className="relative w-20 h-20">
+    <div role="status" aria-label="Loading" className="flex items-center justify-center min-h-[400px]">
+      <span className="sr-only">Loading...</span>
+      <div className="relative w-20 h-20" aria-hidden="true">
         {/* Outer rotating ring */}
         <div className="absolute inset-0 border-4 border-[#F59E0B]/20 rounded-full"></div>
         

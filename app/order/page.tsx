@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react'
+import { ShoppingCart, Plus, Minus, Trash2, CheckCircle, AlertCircle } from 'lucide-react'
 import { getMenuItems } from '@/lib/queries'
 import { floridaDateTimeLocalToUTC } from '@/lib/utils/timezone'
 
@@ -29,6 +29,7 @@ export default function OrderPage() {
   const [scheduledTime, setScheduledTime] = useState('')
   const [menuItems, setMenuItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [orderStatus, setOrderStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
   useEffect(() => {
     async function loadMenuItems() {
@@ -96,6 +97,7 @@ export default function OrderPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setOrderStatus(null)
     
     try {
       // Convert scheduledTime from Florida timezone (datetime-local) to UTC for database storage
@@ -124,16 +126,25 @@ export default function OrderPage() {
 
       if (response.ok) {
         const data = await response.json()
-        alert(`Order placed successfully! Order number: ${data.order.orderNumber}`)
+        setOrderStatus({
+          type: 'success',
+          message: `Order placed successfully! Order number: ${data.order.orderNumber}`,
+        })
         setCart([])
         setCustomerInfo({ name: '', phone: '', email: '', address: '' })
         setScheduledTime('')
       } else {
-        alert('Failed to place order. Please try again.')
+        setOrderStatus({
+          type: 'error',
+          message: 'Failed to place order. Please try again.',
+        })
       }
     } catch (error) {
       console.error('Order error:', error)
-      alert('An error occurred. Please try again.')
+      setOrderStatus({
+        type: 'error',
+        message: 'An error occurred. Please try again.',
+      })
     }
   }
 
@@ -171,7 +182,9 @@ export default function OrderPage() {
                           )}
                         </div>
                         <button
+                          type="button"
                           onClick={() => addToCart(item)}
+                          aria-label={`Add ${item.name} to order`}
                           className="btn-amber-sm flex-shrink-0 text-xs md:text-sm px-3 md:px-4 py-2"
                         >
                           Add
@@ -193,11 +206,28 @@ export default function OrderPage() {
           <div className="lg:col-span-1">
           <div className="card-premium sticky top-4 sm:top-24">
             <h2 className="card-title mb-6 flex items-center gap-2 text-[#F59E0B]">
-              <ShoppingCart className="h-5 w-5 md:h-6 md:w-6" />
+              <ShoppingCart className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
               Your Order
             </h2>
+            {orderStatus && (
+              <div
+                role={orderStatus.type === 'error' ? 'alert' : 'status'}
+                className={`mb-4 p-3.5 rounded-xl border flex items-start gap-2.5 text-xs md:text-sm ${
+                  orderStatus.type === 'success'
+                    ? 'bg-green-500/10 border-green-500/30 text-green-300'
+                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                }`}
+              >
+                {orderStatus.type === 'success' ? (
+                  <CheckCircle className="h-4 w-4 text-green-400 shrink-0 mt-0.5" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+                )}
+                <span>{orderStatus.message}</span>
+              </div>
+            )}
             {cart.length === 0 ? (
-              <p className="body-text text-center py-8 opacity-75">Your cart is empty</p>
+              <p className="body-text text-center py-8 text-gray-300">Your cart is empty</p>
             ) : (
               <>
                 <div className="space-y-3 md:space-y-4 mb-6">
@@ -206,29 +236,35 @@ export default function OrderPage() {
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-sm md:text-base mb-1">{item.name}</p>
-                          <p className="body-text text-xs opacity-75">
+                          <p className="body-text text-xs text-gray-300">
                             ${item.price.toFixed(2)} × {item.quantity}
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
                           <button
+                            type="button"
                             onClick={() => updateQuantity(item.id, -1)}
+                            aria-label={`Decrease ${item.name} quantity`}
                             className="min-h-[36px] md:min-h-[40px] min-w-[36px] md:min-w-[40px] rounded-lg border border-white/20 bg-[#111111] hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 text-white transition-all touch-manipulation flex items-center justify-center"
                           >
-                            <Minus className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                            <Minus className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
                           </button>
                           <span className="w-8 md:w-10 text-center text-sm md:text-base font-semibold">{item.quantity}</span>
                           <button
+                            type="button"
                             onClick={() => updateQuantity(item.id, 1)}
+                            aria-label={`Increase ${item.name} quantity`}
                             className="min-h-[36px] md:min-h-[40px] min-w-[36px] md:min-w-[40px] rounded-lg border border-white/20 bg-[#111111] hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 text-white transition-all touch-manipulation flex items-center justify-center"
                           >
-                            <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                            <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => removeFromCart(item.id)}
+                            aria-label={`Remove ${item.name} from cart`}
                             className="ml-1 text-red-400 hover:text-red-300 min-h-[36px] md:min-h-[40px] min-w-[36px] md:min-w-[40px] rounded-lg border border-red-400/20 bg-[#111111] hover:bg-red-400/10 transition-all touch-manipulation flex items-center justify-center"
                           >
-                            <Trash2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                            <Trash2 className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -254,11 +290,12 @@ export default function OrderPage() {
                 <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
                   {/* Order Type */}
                   <div>
-                    <Label className="body-text mb-2 block font-semibold text-sm md:text-base">Order Type</Label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <span id="order-type-label" className="body-text mb-2 block font-semibold text-sm md:text-base">Order Type</span>
+                    <div role="group" aria-labelledby="order-type-label" className="grid grid-cols-3 gap-2">
                       <button
                         type="button"
                         onClick={() => setOrderType('pickup')}
+                        aria-pressed={orderType === 'pickup'}
                         className={`px-3 py-2 md:px-4 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold transition-all touch-manipulation ${
                           orderType === 'pickup'
                             ? 'bg-[#F59E0B] text-black'
@@ -270,6 +307,7 @@ export default function OrderPage() {
                       <button
                         type="button"
                         onClick={() => setOrderType('delivery')}
+                        aria-pressed={orderType === 'delivery'}
                         className={`px-3 py-2 md:px-4 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold transition-all touch-manipulation ${
                           orderType === 'delivery'
                             ? 'bg-[#F59E0B] text-black'
@@ -281,6 +319,7 @@ export default function OrderPage() {
                       <button
                         type="button"
                         onClick={() => setOrderType('dine_in')}
+                        aria-pressed={orderType === 'dine_in'}
                         className={`px-3 py-2 md:px-4 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold transition-all touch-manipulation ${
                           orderType === 'dine_in'
                             ? 'bg-[#F59E0B] text-black'
@@ -298,6 +337,7 @@ export default function OrderPage() {
                     <Input
                       id="name"
                       required
+                      autoComplete="name"
                       value={customerInfo.name}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -311,6 +351,7 @@ export default function OrderPage() {
                       id="phone"
                       required
                       type="tel"
+                      autoComplete="tel"
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -323,6 +364,7 @@ export default function OrderPage() {
                     <Input
                       id="email"
                       type="email"
+                      autoComplete="email"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -336,6 +378,7 @@ export default function OrderPage() {
                       <Input
                         id="address"
                         required
+                        autoComplete="street-address"
                         value={customerInfo.address}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
                         className="form-input-premium h-11 md:h-12 text-sm md:text-base"

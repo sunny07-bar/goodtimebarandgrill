@@ -84,29 +84,29 @@ export default function ContactPage() {
           <div className="lg:col-span-1 space-y-4 md:space-y-6">
             <div className="card-premium">
               <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
-                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20">
+                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20" aria-hidden="true">
                   <MapPin className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                 </div>
-                <h3 className="card-title text-[#F59E0B] text-base md:text-lg">ADDRESS</h3>
+                <h2 className="card-title text-[#F59E0B] text-base md:text-lg">ADDRESS</h2>
               </div>
               {loading ? (
-                <p className="body-text opacity-50 text-sm md:text-base">Loading...</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Loading...</p>
               ) : contactInfo.address ? (
                 <p className="body-text text-sm md:text-base">{contactInfo.address}</p>
               ) : (
-                <p className="body-text opacity-50 text-sm md:text-base">Address not available</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Address not available</p>
               )}
             </div>
 
             <div className="card-premium">
               <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
-                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20">
+                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20" aria-hidden="true">
                   <Phone className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                 </div>
-                <h3 className="card-title text-[#F59E0B] text-base md:text-lg">PHONE</h3>
+                <h2 className="card-title text-[#F59E0B] text-base md:text-lg">PHONE</h2>
               </div>
               {loading ? (
-                <p className="body-text opacity-50 text-sm md:text-base">Loading...</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Loading...</p>
               ) : contactInfo.phone ? (
                 <a 
                   href={`tel:${contactInfo.phone.replace(/\D/g, '')}`} 
@@ -115,19 +115,19 @@ export default function ContactPage() {
                   {contactInfo.phone}
                 </a>
               ) : (
-                <p className="body-text opacity-50 text-sm md:text-base">Phone not available</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Phone not available</p>
               )}
             </div>
 
             <div className="card-premium">
               <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
-                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20">
+                <div className="bg-[#F59E0B]/10 rounded-xl p-2 md:p-3 border border-[#F59E0B]/20" aria-hidden="true">
                   <Mail className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                 </div>
-                <h3 className="card-title text-[#F59E0B] text-base md:text-lg">EMAIL</h3>
+                <h2 className="card-title text-[#F59E0B] text-base md:text-lg">EMAIL</h2>
               </div>
               {loading ? (
-                <p className="body-text opacity-50 text-sm md:text-base">Loading...</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Loading...</p>
               ) : contactInfo.email ? (
                 <a 
                   href={`mailto:${contactInfo.email}`} 
@@ -136,7 +136,7 @@ export default function ContactPage() {
                   {contactInfo.email}
                 </a>
               ) : (
-                <p className="body-text opacity-50 text-sm md:text-base">Email not available</p>
+                <p className="body-text text-gray-300 text-sm md:text-base">Email not available</p>
               )}
             </div>
           </div>
@@ -147,15 +147,15 @@ export default function ContactPage() {
               <h2 className="card-title mb-6 md:mb-8 text-[#F59E0B] text-lg md:text-xl">SEND US A MESSAGE</h2>
 
               {submitStatus === 'success' && (
-                <div className="mb-6 p-4 bg-green-500/10 border border-green-500/30 rounded-xl flex items-center gap-3">
-                  <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                <div role="status" className="mb-6 p-4 bg-green-500/10 border border-green-500/30 rounded-xl flex items-center gap-3">
+                  <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" aria-hidden="true" />
                   <p className="text-green-400 body-text">Thank you for your message! We'll get back to you soon.</p>
                 </div>
               )}
 
               {submitStatus === 'error' && (
-                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-3">
-                  <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0" />
+                <div role="alert" className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-3">
+                  <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0" aria-hidden="true" />
                   <p className="text-red-400 body-text">Something went wrong. Please try again later.</p>
                 </div>
               )}
@@ -167,6 +167,7 @@ export default function ContactPage() {
                     <Input
                       id="name"
                       required
+                      autoComplete="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -179,6 +180,7 @@ export default function ContactPage() {
                       id="email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -193,6 +195,7 @@ export default function ContactPage() {
                     <Input
                       id="phone"
                       type="tel"
+                      autoComplete="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="form-input-premium h-11 md:h-12 text-sm md:text-base"
@@ -233,7 +236,7 @@ export default function ContactPage() {
                     'Sending...'
                   ) : (
                     <>
-                      <Send className="mr-2 h-4 w-4 md:h-5 md:w-5" />
+                      <Send className="mr-2 h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
                       Send Message
                     </>
                   )}

@@ -10,11 +10,11 @@ export default function PaymentCancelPage() {
     <div className="container mx-auto px-4 py-12 max-w-2xl">
       <Card className="bar-card shadow-2xl">
         <CardContent className="p-8 md:p-12 text-center">
-          <XCircle className="h-20 w-20 text-red-500 mx-auto mb-6" />
+          <XCircle className="h-20 w-20 text-red-400 mx-auto mb-6" aria-hidden="true" />
           <h1 className="text-3xl md:text-4xl font-extrabold heading-gradient mb-4">
             Payment Cancelled
           </h1>
-          <p className="bar-text-muted text-lg mb-8">
+          <p className="text-gray-300 text-lg mb-8">
             Your payment was cancelled. Your reservation has not been confirmed.
           </p>
           <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6 mb-8">
@@ -26,20 +26,23 @@ export default function PaymentCancelPage() {
             </p>
           </div>
           <div className="space-y-3">
-            <Link href="/reservations">
-              <Button className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white h-12 text-lg font-bold">
-                Try Again
-              </Button>
+            <Link
+              href="/reservations"
+              className="inline-flex items-center justify-center w-full rounded-md bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-black h-12 text-lg font-bold transition-colors"
+            >
+              Try Again
             </Link>
-            <Link href="/contact">
-              <Button variant="outline" className="w-full h-12">
-                Contact Us
-              </Button>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center w-full rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground h-12 text-sm font-medium transition-colors"
+            >
+              Contact Us
             </Link>
-            <Link href="/">
-              <Button variant="outline" className="w-full h-12">
-                Back to Home
-              </Button>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center w-full rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground h-12 text-sm font-medium transition-colors"
+            >
+              Back to Home
             </Link>
           </div>
         </CardContent>

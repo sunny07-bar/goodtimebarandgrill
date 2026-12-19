@@ -43,6 +43,9 @@ export default function TicketPurchasePage() {
       const eventData = await getEventBySlug(slug)
       if (eventData) {
         setEvent(eventData)
+        if (eventData.title) {
+          document.title = `Ticket Checkout: ${eventData.title} | Good Times Bar & Grill`
+        }
 
         // Fetch promotions for this event
         try {
@@ -236,9 +239,10 @@ export default function TicketPurchasePage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-red-600" />
-        <p>Loading event...</p>
+      <div className="container mx-auto px-4 py-12 text-center" role="status" aria-live="polite">
+        <h1 className="sr-only">Ticket Checkout</h1>
+        <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-[#F59E0B]" aria-hidden="true" />
+        <p className="text-gray-300">Loading event...</p>
       </div>
     )
   }
@@ -259,21 +263,24 @@ export default function TicketPurchasePage() {
             href={`/events/${safeEncodeSlug(event?.slug || (params.slug as string))}`}
             className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#F59E0B] transition-colors w-fit"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Event Details</span>
           </Link>
-          <div className="flex items-center gap-2 text-xs md:text-sm text-gray-400">
+          <div className="flex items-center gap-2 text-xs md:text-sm text-gray-300">
             <span className="font-semibold text-white truncate max-w-xs">{event.title}</span>
-            <span>•</span>
+            <span aria-hidden="true">•</span>
             <span className="text-[#F59E0B] font-medium">Checkout</span>
           </div>
+          <h1 className="section-title text-2xl md:text-3xl text-gradient-amber mt-1">
+            Ticket Checkout: {event.title}
+          </h1>
         </div>
 
         {/* Promotion Highlight Banner if promotions exist */}
         {promotions.length > 0 && (
           <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#F59E0B]/15 to-purple-500/10 border border-[#F59E0B]/30 shadow-lg">
             <div className="flex items-center gap-2 text-[#F59E0B] font-bold text-sm md:text-base mb-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+              <Sparkles className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
               <span>Active Promotions & Offers for this Event</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -283,7 +290,7 @@ export default function TicketPurchasePage() {
                   className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/40 border border-white/10 text-xs md:text-sm"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Tag className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+                    <Tag className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" aria-hidden="true" />
                     <span className="text-gray-200 truncate font-medium">{p.name}</span>
                   </div>
                   {p.promo_code ? (
@@ -317,12 +324,12 @@ export default function TicketPurchasePage() {
             {/* Step 1: Select Tickets */}
             <div className="card-premium">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
-                <h3 className="card-title text-lg md:text-xl flex items-center gap-2.5 text-white">
+                <h2 className="card-title text-lg md:text-xl flex items-center gap-2.5 text-white">
                   <div className="w-7 h-7 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B]">
-                    <Ticket className="h-4 w-4" />
+                    <Ticket className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <span>1. Select Tickets</span>
-                </h3>
+                </h2>
                 {totalTickets > 0 && (
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/30">
                     {totalTickets} selected
@@ -348,45 +355,47 @@ export default function TicketPurchasePage() {
                       >
                         <div className="flex items-center justify-between gap-3 mb-3">
                           <div>
-                            <h4 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
+                            <h3 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
                               {ticket.name}
                               {isSoldOut && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/20">
                                   Sold Out
                                 </span>
                               )}
-                            </h4>
+                            </h3>
                             {ticket.description && (
-                              <p className="text-xs text-gray-400 mt-0.5">{ticket.description}</p>
+                              <p className="text-xs text-gray-300 mt-0.5">{ticket.description}</p>
                             )}
                           </div>
                           <div className="text-right">
                             <span className="text-xl md:text-2xl font-black text-[#F59E0B]">
                               ${parseFloat(ticket.price.toString()).toFixed(2)}
                             </span>
-                            <span className="text-xs text-gray-400 block">/ ticket</span>
+                            <span className="text-xs text-gray-300 block">/ ticket</span>
                           </div>
                         </div>
 
                         {!isSoldOut ? (
                           <div className="flex items-center justify-between pt-3 border-t border-white/5">
-                            <span className="text-xs text-gray-400 font-medium">Quantity</span>
+                            <span className="text-xs text-gray-300 font-medium">Quantity</span>
                             <div className="flex items-center gap-3">
                               <button
                                 type="button"
                                 onClick={() => updateQuantity(ticket.id, -1)}
                                 disabled={quantity === 0}
+                                aria-label={`Decrease ${ticket.name} quantity`}
                                 className="w-9 h-9 rounded-lg border border-white/20 bg-black/40 hover:bg-[#F59E0B]/20 hover:border-[#F59E0B]/50 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all text-lg font-bold cursor-pointer"
                               >
                                 −
                               </button>
-                              <span className="text-lg font-bold text-white w-8 text-center tabular-nums">
+                              <span className="text-lg font-bold text-white w-8 text-center tabular-nums" aria-live="polite">
                                 {quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => updateQuantity(ticket.id, 1)}
                                 disabled={quantity >= available}
+                                aria-label={`Increase ${ticket.name} quantity`}
                                 className="w-9 h-9 rounded-lg border border-white/20 bg-black/40 hover:bg-[#F59E0B]/20 hover:border-[#F59E0B]/50 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all text-lg font-bold cursor-pointer"
                               >
                                 +
@@ -407,32 +416,34 @@ export default function TicketPurchasePage() {
                 <div className="p-4 rounded-xl border bg-[#151515] border-white/10">
                   <div className="flex items-center justify-between gap-3 mb-3">
                     <div>
-                      <h4 className="text-base md:text-lg font-bold text-white">General Admission</h4>
+                      <h3 className="text-base md:text-lg font-bold text-white">General Admission</h3>
                     </div>
                     <div className="text-right">
                       <span className="text-xl md:text-2xl font-black text-[#F59E0B]">
                         ${parseFloat(event.base_ticket_price.toString()).toFixed(2)}
                       </span>
-                      <span className="text-xs text-gray-400 block">/ ticket</span>
+                      <span className="text-xs text-gray-300 block">/ ticket</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-white/5">
-                    <span className="text-xs text-gray-400 font-medium">Quantity</span>
+                    <span className="text-xs text-gray-300 font-medium">Quantity</span>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => updateBaseQuantity(-1)}
                         disabled={(ticketQuantities['base'] || 0) === 0}
+                        aria-label="Decrease General Admission quantity"
                         className="w-9 h-9 rounded-lg border border-white/20 bg-black/40 hover:bg-[#F59E0B]/20 hover:border-[#F59E0B]/50 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all text-lg font-bold cursor-pointer"
                       >
                         −
                       </button>
-                      <span className="text-lg font-bold text-white w-8 text-center tabular-nums">
+                      <span className="text-lg font-bold text-white w-8 text-center tabular-nums" aria-live="polite">
                         {ticketQuantities['base'] || 0}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateBaseQuantity(1)}
+                        aria-label="Increase General Admission quantity"
                         className="w-9 h-9 rounded-lg border border-white/20 bg-black/40 hover:bg-[#F59E0B]/20 hover:border-[#F59E0B]/50 text-white flex items-center justify-center transition-all text-lg font-bold cursor-pointer"
                       >
                         +
@@ -451,13 +462,13 @@ export default function TicketPurchasePage() {
             {/* Step 2: Contact Details */}
             <div className="card-premium">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
-                <h3 className="card-title text-lg md:text-xl flex items-center gap-2.5 text-white">
+                <h2 className="card-title text-lg md:text-xl flex items-center gap-2.5 text-white">
                   <div className="w-7 h-7 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B]">
-                    <Users className="h-4 w-4" />
+                    <Users className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <span>2. Contact Details</span>
-                </h3>
-                <span className="text-xs text-gray-400 font-medium">Tickets sent by email</span>
+                </h2>
+                <span className="text-xs text-gray-300 font-medium">Tickets sent by email</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -469,9 +480,11 @@ export default function TicketPurchasePage() {
                     id="name"
                     type="text"
                     required
+                    autoComplete="name"
+                    aria-invalid={Boolean(error && !customerInfo.name.trim())}
                     value={customerInfo.name}
                     onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/15 focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-500 transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/40 focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-400 transition-all outline-none"
                     placeholder="John Doe"
                   />
                 </div>
@@ -486,23 +499,26 @@ export default function TicketPurchasePage() {
                     id="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    aria-invalid={Boolean(error && !customerInfo.email.trim())}
                     value={customerInfo.email}
                     onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/15 focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-500 transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/40 focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-400 transition-all outline-none"
                     placeholder="john@example.com"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <Label htmlFor="phone" className="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5 block">
-                    Phone Number <span className="text-gray-500 normal-case">(Optional, for SMS updates)</span>
+                    Phone Number <span className="text-gray-300 normal-case">(Optional, for SMS updates)</span>
                   </Label>
                   <input
                     id="phone"
                     type="tel"
+                    autoComplete="tel"
                     value={customerInfo.phone}
                     onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/15 focus:border-[#F59E0B] focus:ring-1 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-500 transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#141414] border border-white/40 focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B] text-white text-sm placeholder-gray-400 transition-all outline-none"
                     placeholder="(555) 123-4567"
                   />
                 </div>
@@ -514,11 +530,11 @@ export default function TicketPurchasePage() {
           <div className="lg:col-span-5">
             <div className="card-premium sticky top-6 shadow-2xl border border-white/15 bg-gradient-to-b from-[#141414] to-[#0d0d0d]">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
-                <h3 className="card-title text-lg md:text-xl font-bold text-white flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-[#F59E0B]" />
+                <h2 className="card-title text-lg md:text-xl font-bold text-white flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-[#F59E0B]" aria-hidden="true" />
                   <span>Order Summary</span>
-                </h3>
-                <span className="text-xs text-gray-400">Secure Checkout</span>
+                </h2>
+                <span className="text-xs text-gray-300">Secure Checkout</span>
               </div>
 
               {/* Selected Items */}
@@ -527,7 +543,7 @@ export default function TicketPurchasePage() {
                   cartItems.map((item, idx) => (
                     <div key={idx} className="flex justify-between items-center text-sm">
                       <span className="text-gray-300 font-medium">
-                        {item.name} <span className="text-gray-500 font-normal">× {item.quantity}</span>
+                        {item.name} <span className="text-gray-400 font-normal">× {item.quantity}</span>
                       </span>
                       <span className="font-semibold text-white">
                         ${(item.price * item.quantity).toFixed(2)}
@@ -535,7 +551,7 @@ export default function TicketPurchasePage() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-500 italic text-center py-3 bg-black/20 rounded-lg">
+                  <p className="text-xs text-gray-400 italic text-center py-3 bg-black/20 rounded-lg">
                     Select tickets on the left to see summary
                   </p>
                 )}
@@ -543,14 +559,14 @@ export default function TicketPurchasePage() {
 
               {/* Coupon / Promo Code Input */}
               <div className="border-t border-white/10 pt-4 mb-4">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">
+                <label htmlFor="promo-code-input" className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">
                   Promo / Coupon Code
                 </label>
 
                 {appliedPromoCode ? (
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <Tag className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                       <span className="font-mono font-bold text-xs text-emerald-300 tracking-wider">
                         {appliedPromoCode}
                       </span>
@@ -567,9 +583,10 @@ export default function TicketPurchasePage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-white/15 focus-within:border-[#F59E0B] bg-[#161616] p-1 flex items-center transition-all">
-                    <Tag className="w-4 h-4 text-gray-400 ml-2.5 mr-2 shrink-0" />
+                  <div className="rounded-xl border border-white/40 focus-within:border-[#F59E0B] focus-within:ring-2 focus-within:ring-[#F59E0B] bg-[#161616] p-1 flex items-center transition-all">
+                    <Tag className="w-4 h-4 text-gray-400 ml-2.5 mr-2 shrink-0" aria-hidden="true" />
                     <input
+                      id="promo-code-input"
                       type="text"
                       value={promoCodeInput}
                       onChange={(e) => {
@@ -577,7 +594,7 @@ export default function TicketPurchasePage() {
                         if (promoError) setPromoError(null)
                       }}
                       placeholder="ENTER COUPON CODE"
-                      className="bg-transparent border-none text-white text-xs md:text-sm font-mono tracking-wider focus:outline-none focus:ring-0 w-full placeholder:text-gray-500 placeholder:font-sans py-1.5"
+                      className="bg-transparent border-none text-white text-xs md:text-sm font-mono tracking-wider focus:outline-none focus:ring-0 w-full placeholder:text-gray-400 placeholder:font-sans py-1.5"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault()
@@ -597,8 +614,8 @@ export default function TicketPurchasePage() {
                 )}
 
                 {promoError && (
-                  <p className="text-xs text-red-400 mt-2 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {promoError}
+                  <p role="alert" className="text-xs text-red-400 mt-2 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {promoError}
                   </p>
                 )}
               </div>
@@ -607,7 +624,7 @@ export default function TicketPurchasePage() {
               {promoCalculation.appliedPromotion && !appliedPromoCode && (
                 <div className="mb-4 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 text-purple-300 font-semibold">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" aria-hidden="true" />
                     <span>{promoCalculation.appliedPromotion.name}</span>
                   </div>
                   <span className="text-emerald-400 font-bold">Auto Deal</span>
@@ -624,7 +641,7 @@ export default function TicketPurchasePage() {
                 {promoCalculation.discountAmount > 0 && (
                   <div className="flex justify-between text-sm text-emerald-400 font-semibold">
                     <span className="flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 inline shrink-0" />
+                      <Tag className="w-3.5 h-3.5 inline shrink-0" aria-hidden="true" />
                       {promoCalculation.appliedPromotion?.name || 'Discount'}
                     </span>
                     <span>-${promoCalculation.discountAmount.toFixed(2)}</span>
@@ -635,7 +652,7 @@ export default function TicketPurchasePage() {
                   <div>
                     <span className="text-base font-bold text-white block">Total</span>
                     {totalTickets > 0 && (
-                      <span className="text-xs text-gray-400 font-normal">
+                      <span className="text-xs text-gray-300 font-normal">
                         {totalTickets} ticket{totalTickets !== 1 ? 's' : ''}
                       </span>
                     )}
@@ -648,8 +665,8 @@ export default function TicketPurchasePage() {
 
               {/* Error Alert */}
               {error && (
-                <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="text-red-400 text-xs font-medium">{error}</p>
                 </div>
               )}
@@ -663,12 +680,12 @@ export default function TicketPurchasePage() {
               >
                 {purchasing ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                     <span>Processing Order...</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="h-4 w-4" />
+                    <Lock className="h-4 w-4" aria-hidden="true" />
                     <span>Purchase Tickets (${promoCalculation.finalTotal.toFixed(2)})</span>
                   </>
                 )}
@@ -676,8 +693,8 @@ export default function TicketPurchasePage() {
 
               {/* Security & Delivery Notice */}
               <div className="mt-4 pt-3 border-t border-white/5 text-center">
-                <p className="text-[11px] text-gray-400 flex items-center justify-center gap-1.5">
-                  <Lock className="w-3 h-3 text-[#F59E0B]" />
+                <p className="text-[11px] text-gray-300 flex items-center justify-center gap-1.5">
+                  <Lock className="w-3 h-3 text-[#F59E0B]" aria-hidden="true" />
                   <span>256-bit SSL encrypted • Tickets delivered instantly via email</span>
                 </p>
               </div>

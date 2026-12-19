@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
@@ -11,6 +12,10 @@ import EventsTimeline from '@/components/EventsTimeline'
 // Production-ready ISR: Revalidate every 5 minutes (300 seconds) - events update more frequently
 // Cached pages served instantly; background updates keep events fresh
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Music & Events',
+}
 
 export default async function EventsPage() {
   const allEvents = await getEvents()

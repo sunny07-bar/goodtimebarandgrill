@@ -110,11 +110,17 @@ export default async function RootLayout({
     <html lang="en" className="dark">
       <body className={`${inter.variable} ${oswald.variable} ${bebasNeue.variable} font-sans`}>
         <ErrorBoundary>
-          <div className="flex flex-col min-h-screen relative">
-            <div className="fixed inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.02] pointer-events-none z-0"></div>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-5 focus:py-3 focus:rounded-xl focus:bg-[#F59E0B] focus:text-black focus:font-bold focus:shadow-2xl"
+          >
+            Skip to main content
+          </a>
+          <div className="flex flex-col min-h-screen relative overflow-x-clip">
+            <div aria-hidden="true" className="fixed inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.02] pointer-events-none z-0"></div>
             <RouteLoaderWrapper />
             <Header />
-            <main className="flex-grow relative z-10 page-transition-enhanced">
+            <main id="main-content" tabIndex={-1} className="flex-grow relative z-10 page-transition-enhanced focus:outline-none">
               {children}
             </main>
             <Footer siteSettings={siteSettings} />

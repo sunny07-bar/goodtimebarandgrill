@@ -55,6 +55,9 @@ export default function EventDetailPage() {
         }
 
         setEvent(eventData)
+        if (eventData.title) {
+          document.title = `${eventData.title} | Good Times Bar & Grill`
+        }
 
         // Fetch active promotions for this event
         try {
@@ -75,10 +78,11 @@ export default function EventDetailPage() {
 
   if (loading) {
     return (
-      <div className="section-bg-primary section-spacing">
+      <div className="section-bg-primary section-spacing" role="status" aria-live="polite">
         <div className="container-global text-center">
-          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-[#F59E0B]" />
-          <p className="body-text">Loading event...</p>
+          <h1 className="sr-only">Event Details</h1>
+          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-[#F59E0B]" aria-hidden="true" />
+          <p className="body-text text-gray-300">Loading event...</p>
         </div>
       </div>
     )
@@ -106,10 +110,11 @@ export default function EventDetailPage() {
       <div className="container-global max-w-7xl">
         {/* Back Button */}
         <button
+          type="button"
           onClick={handleBack}
           className="inline-flex items-center gap-2 mb-6 md:mb-8 px-4 md:px-6 py-2.5 md:py-3 rounded-xl bg-[#111111] border border-white/10 hover:bg-[#F59E0B]/10 hover:border-[#F59E0B]/40 text-[#D1D5DB] hover:text-[#F59E0B] transition-all font-semibold cursor-pointer text-sm md:text-base"
         >
-          <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
+          <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
           <span>Back to Events</span>
         </button>
 
@@ -137,7 +142,7 @@ export default function EventDetailPage() {
               </div>
             ) : (
               <div className="aspect-[4/3] min-h-[280px] sm:min-h-[350px] lg:min-h-[450px] bg-gradient-to-br from-[#F59E0B]/30 to-[#F59E0B]/10 flex items-center justify-center">
-                <Ticket className="h-16 w-16 md:h-20 md:w-20 text-[#F59E0B]/50" />
+                <Ticket className="h-16 w-16 md:h-20 md:w-20 text-[#F59E0B]/50" aria-hidden="true" />
               </div>
             )}
           </div>
@@ -148,7 +153,7 @@ export default function EventDetailPage() {
               <h2 className="card-title mb-5 md:mb-6 text-[#F59E0B] text-xl md:text-2xl font-bold">Event Details</h2>
               <div className="space-y-5 md:space-y-6">
                 <div className="flex items-start gap-4 md:gap-5">
-                  <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0">
+                  <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0" aria-hidden="true">
                     <Calendar className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                   </div>
                   <div className="flex-1">
@@ -157,7 +162,7 @@ export default function EventDetailPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-4 md:gap-5">
-                  <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0">
+                  <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0" aria-hidden="true">
                     <Clock className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                   </div>
                   <div className="flex-1">
@@ -170,7 +175,7 @@ export default function EventDetailPage() {
                 </div>
                 {event.location && (
                   <div className="flex items-start gap-4 md:gap-5">
-                    <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0">
+                    <div className="bg-[#F59E0B]/10 rounded-xl p-3 md:p-3.5 border border-[#F59E0B]/20 flex-shrink-0" aria-hidden="true">
                       <MapPin className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                     </div>
                     <div className="flex-1">
@@ -189,7 +194,7 @@ export default function EventDetailPage() {
           {/* Description Section */}
           {event.description && (
             <div className="card-premium">
-              <h3 className="card-title mb-5 md:mb-6 text-[#F59E0B] text-xl md:text-2xl font-bold">About This Event</h3>
+              <h2 className="card-title mb-5 md:mb-6 text-[#F59E0B] text-xl md:text-2xl font-bold">About This Event</h2>
               <div className="prose prose-invert max-w-none">
                 <p className="body-text leading-relaxed text-base md:text-lg opacity-90 whitespace-pre-line">{event.description}</p>
               </div>
@@ -198,8 +203,8 @@ export default function EventDetailPage() {
 
           {/* Tickets Section */}
           <div className={`card-premium ${!event.description ? 'lg:max-w-2xl lg:mx-auto' : ''}`}>
-            <h3 className="card-title mb-6 md:mb-8 flex items-center gap-3 md:gap-4 text-[#F59E0B] text-xl md:text-2xl font-bold">
-              <div className="bg-[#F59E0B]/10 rounded-xl p-2.5 md:p-3 border border-[#F59E0B]/20">
+            <h2 className="card-title mb-6 md:mb-8 flex items-center gap-3 md:gap-4 text-[#F59E0B] text-xl md:text-2xl font-bold">
+              <div className="bg-[#F59E0B]/10 rounded-xl p-2.5 md:p-3 border border-[#F59E0B]/20" aria-hidden="true">
                 {event.action_button_type === 'reservation' ? (
                   <Calendar className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
                 ) : (
@@ -207,7 +212,7 @@ export default function EventDetailPage() {
                 )}
               </div>
               {event.action_button_type === 'reservation' ? 'Reservations' : 'Tickets'}
-            </h3>
+            </h2>
             {(() => {
               const actionType = event.action_button_type || 'custom_tickets'
 
@@ -220,8 +225,8 @@ export default function EventDetailPage() {
                 return (
                   <div className="text-center py-6 md:py-8">
                     <div className="card-dark p-6 md:p-8 max-w-md mx-auto rounded-xl">
-                      <Calendar className="h-10 w-10 md:h-12 md:w-12 mx-auto mb-4 text-[#F59E0B]" />
-                      <h4 className="card-title mb-2 text-xl md:text-2xl font-bold">Reservations Recommended</h4>
+                      <Calendar className="h-10 w-10 md:h-12 md:w-12 mx-auto mb-4 text-[#F59E0B]" aria-hidden="true" />
+                      <h3 className="card-title mb-2 text-xl md:text-2xl font-bold">Reservations Recommended</h3>
                       <p className="body-text mb-6 text-sm md:text-base opacity-90">
                         Secure your spot for this event by making a reservation.
                       </p>
@@ -241,10 +246,10 @@ export default function EventDetailPage() {
                 return (
                   <div className="text-center py-6 md:py-8">
                     <div className="card-dark p-6 md:p-8 max-w-md mx-auto">
-                      <div className="bg-[#F59E0B]/10 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4">
+                      <div className="bg-[#F59E0B]/10 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4" aria-hidden="true">
                         <ExternalLink className="h-6 w-6 text-[#F59E0B]" />
                       </div>
-                      <h4 className="card-title mb-2 text-xl md:text-2xl font-bold">Tickets Available</h4>
+                      <h3 className="card-title mb-2 text-xl md:text-2xl font-bold">Tickets Available</h3>
                       <p className="body-text mb-4 text-sm md:text-base">
                         Tickets for this event are handled by a partner site.
                       </p>
@@ -256,9 +261,10 @@ export default function EventDetailPage() {
                             rel="noopener noreferrer"
                             className="btn-amber w-full min-h-[44px] md:min-h-[48px] text-sm md:text-base inline-flex items-center justify-center touch-manipulation"
                           >
-                            Get Tickets <ExternalLink className="ml-2 h-4 w-4" />
+                            Get Tickets <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                            <span className="sr-only"> (opens in a new tab)</span>
                           </a>
-                          <p className="body-text text-xs md:text-sm opacity-75 mt-4">
+                          <p className="body-text text-xs md:text-sm text-gray-300 mt-4">
                             You will be redirected to the external ticketing website.
                           </p>
                         </>
@@ -279,14 +285,14 @@ export default function EventDetailPage() {
                     {promotions && promotions.length > 0 && (
                       <div className="mb-5 p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-[#F59E0B]/10 to-purple-500/15 border border-[#F59E0B]/30 shadow-md">
                         <div className="flex items-center gap-2 text-[#F59E0B] font-bold text-sm mb-2.5">
-                          <Sparkles className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+                          <Sparkles className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
                           <span>Special Offers & Promotions:</span>
                         </div>
                         <div className="space-y-2">
                           {promotions.map((promo) => (
                             <div key={promo.id} className="flex items-center justify-between gap-3 flex-wrap bg-black/40 p-2.5 rounded-lg border border-white/10">
                               <div className="flex items-center gap-2">
-                                <Tag className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+                                <Tag className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" aria-hidden="true" />
                                 <span className="font-semibold text-white text-xs md:text-sm">
                                   {promo.name}
                                 </span>
@@ -320,10 +326,10 @@ export default function EventDetailPage() {
                             <div className="mb-5">
                               {hasOffer && (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
-                                  <Sparkles className="w-3 h-3" /> Special Deal Available
+                                  <Sparkles className="w-3 h-3" aria-hidden="true" /> Special Deal Available
                                 </span>
                               )}
-                              <h4 className="card-title mb-2 text-lg md:text-xl font-bold">{ticket.name}</h4>
+                              <h3 className="card-title mb-2 text-lg md:text-xl font-bold">{ticket.name}</h3>
                               <p className="text-3xl md:text-4xl font-bold price-amber mb-2">
                                 ${ticket.price.toFixed(2)}
                               </p>
@@ -353,8 +359,8 @@ export default function EventDetailPage() {
                       <div className="mb-5 p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-amber-500/15 border border-amber-500/30 max-w-md mx-auto">
                         <div className="flex items-center justify-between gap-3 flex-wrap">
                           <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                              <Sparkles className="h-4 w-4" />
+                            <div className="h-8 w-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0" aria-hidden="true">
+                              <Sparkles className="h-4 w-4" aria-hidden="true" />
                             </div>
                             <div>
                               <span className="font-bold text-white text-sm block">
@@ -377,7 +383,7 @@ export default function EventDetailPage() {
                     )}
                     <div className="max-w-md mx-auto card-dark p-6 md:p-8 hover:border-[#F59E0B]/50 hover:shadow-lg transition-all duration-300 rounded-xl">
                     <div className="text-center mb-6">
-                      <h4 className="card-title mb-4 text-xl md:text-2xl font-bold">General Admission</h4>
+                      <h3 className="card-title mb-4 text-xl md:text-2xl font-bold">General Admission</h3>
                       <p className="text-4xl md:text-5xl font-bold price-amber">
                         {event.ticket_currency === 'USD' ? '$' :
                           event.ticket_currency === 'EUR' ? '€' :
@@ -402,9 +408,9 @@ export default function EventDetailPage() {
                 return (
                   <div className="text-center py-8 md:py-12">
                     <div className="card-dark p-6 md:p-8 max-w-md mx-auto rounded-xl">
-                      <Ticket className="h-12 w-12 md:h-16 md:w-16 mx-auto mb-4 text-[#F59E0B]/50" />
+                      <Ticket className="h-12 w-12 md:h-16 md:w-16 mx-auto mb-4 text-[#F59E0B]/50" aria-hidden="true" />
                       <p className="body-text mb-2 text-base md:text-lg font-medium">No tickets available online.</p>
-                      <p className="body-text text-sm md:text-base opacity-75">
+                      <p className="body-text text-sm md:text-base text-gray-300">
                         Please contact the venue for more information.
                       </p>
                     </div>

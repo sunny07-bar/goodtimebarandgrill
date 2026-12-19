@@ -21,9 +21,10 @@ export default function ScrollToTop() {
   }, [])
 
   const scrollToTop = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
     })
   }
 
@@ -31,6 +32,7 @@ export default function ScrollToTop() {
     <>
       {isVisible && (
         <button
+          type="button"
           onClick={scrollToTop}
           className="fixed bottom-8 right-8 z-50 bg-[#F59E0B] hover:bg-[#D97706] text-black p-4 rounded-full shadow-2xl hover:shadow-[#F59E0B]/50 transition-all duration-300 hover:scale-110 hover-glow-amber animate-fade-in-up"
           aria-label="Scroll to top"
@@ -38,7 +40,7 @@ export default function ScrollToTop() {
             animation: 'fadeInUp 0.5s ease-out',
           }}
         >
-          <ArrowUp className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-1" />
+          <ArrowUp aria-hidden="true" className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-1" />
         </button>
       )}
     </>

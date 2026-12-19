@@ -151,10 +151,10 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
   // Show loading state while checking verification
   if (checkingVerification) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" role="status" aria-live="polite">
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/20 mb-4">
-            <Loader2 className="h-6 w-6 text-blue-600 dark:text-blue-400 animate-spin" />
+          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/20 mb-4" aria-hidden="true">
+            <Loader2 className="h-6 w-6 text-blue-600 dark:text-blue-400 animate-spin" aria-hidden="true" />
           </div>
           <h3 className="text-lg font-semibold">Checking Email Verification</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
@@ -168,8 +168,8 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/20 mb-4">
-          <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/20 mb-4" aria-hidden="true">
+          <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
         </div>
         <h3 className="text-lg font-semibold">Verify Your Email</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
@@ -187,20 +187,20 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
           >
             {sending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 Sending...
               </>
             ) : (
               <>
-                <Mail className="mr-2 h-4 w-4" />
+                <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
                 Send Verification Code
               </>
             )}
           </Button>
         </div>
       ) : verified ? (
-        <div className="text-center py-4">
-          <CheckCircle className="mx-auto h-12 w-12 text-green-600 dark:text-green-400 mb-4" />
+        <div role="status" className="text-center py-4">
+          <CheckCircle className="mx-auto h-12 w-12 text-green-600 dark:text-green-400 mb-4" aria-hidden="true" />
           <p className="text-green-600 dark:text-green-400 font-medium">
             Email verified successfully!
           </p>
@@ -212,6 +212,9 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
             <Input
               id="otp"
               type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-describedby="otp-hint"
               maxLength={6}
               value={otp}
               onChange={(e) => {
@@ -228,7 +231,7 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
               className="text-center text-2xl tracking-widest mt-2"
               disabled={loading}
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            <p id="otp-hint" className="text-xs text-gray-300 mt-2">
               Check your email for the 6-digit code
             </p>
           </div>
@@ -240,7 +243,7 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 Verifying...
               </>
             ) : (
@@ -256,7 +259,7 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
           >
             {sending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 Resending...
               </>
             ) : (
@@ -267,8 +270,8 @@ export default function EmailVerification({ email, onVerified, onCancel }: Email
       )}
 
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
+        <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden="true" />
           <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}

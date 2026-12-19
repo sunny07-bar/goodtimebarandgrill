@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import { Home, Calendar, UtensilsCrossed, ArrowLeft } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Page Not Found (404) | Good Times Bar & Grill',
+  title: 'Page Not Found (404)',
   description: 'The page you are looking for does not exist or has been moved.',
   robots: {
     index: false,
@@ -22,7 +22,7 @@ export default function NotFound() {
           <h1 className="text-2xl md:text-3xl font-bold text-white mb-3">
             Page Not Found
           </h1>
-          <p className="body-text text-sm md:text-base text-gray-400 mb-8 max-w-md mx-auto">
+          <p className="body-text text-sm md:text-base text-gray-300 mb-8 max-w-md mx-auto">
             The event, menu item, or page you are looking for might have been moved, updated, or is no longer available.
           </p>
 
@@ -31,21 +31,21 @@ export default function NotFound() {
               href="/"
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#F59E0B] text-black font-bold text-sm hover:bg-[#d97706] transition-all shadow-md"
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-4 h-4" aria-hidden="true" />
               <span>Home</span>
             </Link>
             <Link
               href="/events"
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white font-semibold text-sm hover:bg-white/10 hover:border-[#F59E0B]/50 transition-all"
             >
-              <Calendar className="w-4 h-4 text-[#F59E0B]" />
+              <Calendar className="w-4 h-4 text-[#F59E0B]" aria-hidden="true" />
               <span>Events</span>
             </Link>
             <Link
               href="/menu"
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white font-semibold text-sm hover:bg-white/10 hover:border-[#F59E0B]/50 transition-all"
             >
-              <UtensilsCrossed className="w-4 h-4 text-[#F59E0B]" />
+              <UtensilsCrossed className="w-4 h-4 text-[#F59E0B]" aria-hidden="true" />
               <span>Menu</span>
             </Link>
           </div>

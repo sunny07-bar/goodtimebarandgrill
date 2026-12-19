@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { UtensilsCrossed, Music, Beer, ChefHat, Calendar, MapPin, Clock, ArrowRight, Leaf, Mail, Phone, ChevronLeft, ChevronRight } from 'lucide-react'
+import { UtensilsCrossed, Music, Beer, ChefHat, Calendar, MapPin, Clock, ArrowRight, Leaf, Mail, Phone, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import SupabaseImage from '@/components/SupabaseImage'
 import { formatFloridaTime, convert24To12, formatFloridaDateDDMMYYYY } from '@/lib/utils/timezone'
 import { getAllSiteSettings, getOpeningHours } from '@/lib/queries'
@@ -59,15 +59,29 @@ export default function HomeClient({
     }
   }, [validBanners.length, currentBannerIndex])
 
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false)
+  const [isCarouselInteracting, setIsCarouselInteracting] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mediaQuery.matches)
+    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
+
   useEffect(() => {
     if (validBanners.length <= 1) return
+    if (isCarouselPaused || isCarouselInteracting || prefersReducedMotion) return
     // Disable auto-slide on mobile (users scroll, not watch)
     if (typeof window !== 'undefined' && window.innerWidth < 640) return
     const interval = setInterval(() => {
       setCurrentBannerIndex((prev) => (prev + 1) % validBanners.length)
     }, 5000)
     return () => clearInterval(interval)
-  }, [validBanners.length])
+  }, [validBanners.length, isCarouselPaused, isCarouselInteracting, prefersReducedMotion])
 
   const nextBanner = () => {
     if (validBanners.length <= 1) return
@@ -103,7 +117,20 @@ export default function HomeClient({
     <div className="w-full">
       {/* 1️⃣ HERO SECTION */}
       {validBanners.length > 0 && currentBanner ? (
-        <section className="relative w-full px-3 sm:px-4 md:px-6 lg:px-8 animate-fade-in mb-0">
+        <section
+          className="relative w-full px-3 sm:px-4 md:px-6 lg:px-8 animate-fade-in mb-0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Featured promotions"
+          onMouseEnter={() => setIsCarouselInteracting(true)}
+          onMouseLeave={() => setIsCarouselInteracting(false)}
+          onFocus={() => setIsCarouselInteracting(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setIsCarouselInteracting(false)
+            }
+          }}
+        >
           <div className="relative w-full aspect-[16/10] md:h-[60vh] md:max-h-[600px] md:min-h-[400px] rounded-2xl sm:rounded-3xl md:rounded-3xl overflow-hidden group">
             {/* Logo in top-left corner - Always visible */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-5 md:left-5 z-30">
@@ -126,7 +153,8 @@ export default function HomeClient({
               {validBanners.map((banner, index) => (
                 <div
                   key={banner.id || `banner-${index}`}
-                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${index === currentBannerIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                  aria-hidden={index !== currentBannerIndex}
+                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${index === currentBannerIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                     }`}
                 >
                   {banner.image_path ? (
@@ -152,10 +180,12 @@ export default function HomeClient({
             {/* Banner Content (Title, Subtitle, CTA) */}
             <div className="absolute inset-0 z-20 flex items-center justify-center">
               <div className="text-center px-3 sm:px-4 md:px-8 max-w-4xl mx-auto">
-                {currentBanner.title && (
+                {currentBanner.title ? (
                   <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-2 sm:mb-3 md:mb-4 drop-shadow-2xl animate-fade-in-up leading-tight">
                     {currentBanner.title}
                   </h1>
+                ) : (
+                  <h1 className="sr-only">Good Times Bar &amp; Grill</h1>
                 )}
                 {currentBanner.subtitle && (
                   <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-white/90 mb-4 sm:mb-5 md:mb-6 lg:mb-8 drop-shadow-lg animate-fade-in-up px-2" style={{ animationDelay: '0.1s' }}>
@@ -163,10 +193,12 @@ export default function HomeClient({
                   </p>
                 )}
                 {currentBanner.cta_label && currentBanner.cta_link && (
-                  <Link href={currentBanner.cta_link}>
-                    <button className="btn-premium text-sm sm:text-base md:text-lg lg:text-xl px-6 sm:px-7 md:px-8 lg:px-10 py-3 sm:py-3.5 md:py-4 lg:py-5 min-h-[44px] text-black font-bold shadow-xl hover:shadow-2xl animate-fade-in-up w-full sm:w-auto" style={{ animationDelay: '0.2s' }}>
-                      {currentBanner.cta_label}
-                    </button>
+                  <Link
+                    href={currentBanner.cta_link}
+                    className="btn-premium inline-flex items-center justify-center text-sm sm:text-base md:text-lg lg:text-xl px-6 sm:px-7 md:px-8 lg:px-10 py-3 sm:py-3.5 md:py-4 lg:py-5 min-h-[44px] text-black font-bold shadow-xl hover:shadow-2xl animate-fade-in-up w-full sm:w-auto"
+                    style={{ animationDelay: '0.2s' }}
+                  >
+                    {currentBanner.cta_label}
                   </Link>
                 )}
               </div>
@@ -177,26 +209,44 @@ export default function HomeClient({
               <>
                 {/* Previous Button - Much smaller on mobile */}
                 <button
+                  type="button"
                   onClick={prevBanner}
                   className="absolute left-1.5 sm:left-3 md:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 bg-black/50 hover:bg-black/70 backdrop-blur-sm rounded-full p-1 sm:p-1.5 md:p-2 lg:p-3 transition-all duration-300 hover:scale-110 group touch-manipulation flex items-center justify-center"
                   aria-label="Previous banner"
                 >
-                  <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 lg:h-6 lg:w-6 xl:h-8 xl:w-8 text-white" />
+                  <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 lg:h-6 lg:w-6 xl:h-8 xl:w-8 text-white" aria-hidden="true" />
                 </button>
 
                 {/* Next Button - Much smaller on mobile */}
                 <button
+                  type="button"
                   onClick={nextBanner}
                   className="absolute right-1.5 sm:right-3 md:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 bg-black/50 hover:bg-black/70 backdrop-blur-sm rounded-full p-1 sm:p-1.5 md:p-2 lg:p-3 transition-all duration-300 hover:scale-110 group touch-manipulation flex items-center justify-center"
                   aria-label="Next banner"
                 >
-                  <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 lg:h-6 lg:w-6 xl:h-8 xl:w-8 text-white" />
+                  <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 lg:h-6 lg:w-6 xl:h-8 xl:w-8 text-white" aria-hidden="true" />
+                </button>
+
+                {/* Pause / Play Carousel Control */}
+                <button
+                  type="button"
+                  onClick={() => setIsCarouselPaused((prev) => !prev)}
+                  aria-label={isCarouselPaused ? 'Play hero banner slideshow' : 'Pause hero banner slideshow'}
+                  aria-pressed={isCarouselPaused}
+                  className="hidden sm:flex items-center justify-center absolute bottom-2 sm:bottom-3 md:bottom-4 lg:bottom-6 right-3 sm:right-4 md:right-6 z-30 bg-black/65 hover:bg-black/85 backdrop-blur-sm border border-white/20 rounded-full p-2 text-white transition-colors"
+                >
+                  {isCarouselPaused ? (
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
 
                 {/* Banner Indicators - Hidden on mobile, visible on desktop */}
                 <div className="hidden sm:flex absolute bottom-2 sm:bottom-3 md:bottom-4 lg:bottom-6 left-1/2 -translate-x-1/2 z-30 gap-0.5 sm:gap-1 md:gap-1.5 lg:gap-2">
                   {validBanners.map((_, index) => (
                     <button
+                      type="button"
                       key={index}
                       onClick={() => setCurrentBannerIndex(index)}
                       className={`h-[2px] sm:h-1 md:h-1.5 lg:h-2 rounded-full transition-all duration-300 touch-manipulation ${index === currentBannerIndex
@@ -204,6 +254,7 @@ export default function HomeClient({
                         : 'w-[2px] sm:w-1 md:w-1.5 lg:w-2 bg-white/40 hover:bg-white/60'
                         }`}
                       aria-label={`Go to banner ${index + 1}`}
+                      aria-current={index === currentBannerIndex ? 'true' : undefined}
                     />
                   ))}
                 </div>
@@ -222,13 +273,17 @@ export default function HomeClient({
                   Experience the best nights in town with live bands, handcrafted drinks, and unforgettable vibes.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <Link href="/events">
-                    <button className="btn-premium text-lg px-8 py-4 min-h-[44px] text-black font-bold shadow-xl hover:shadow-2xl">Explore Events</button>
+                  <Link
+                    href="/events"
+                    className="btn-premium inline-flex items-center justify-center text-lg px-8 py-4 min-h-[44px] text-black font-bold shadow-xl hover:shadow-2xl"
+                  >
+                    Explore Events
                   </Link>
-                  <Link href="/menu">
-                    <button className="bg-transparent border-2 border-white/30 hover:border-[#F59E0B] text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:bg-white/5 min-h-[44px] hover:scale-105 hover:shadow-lg hover:shadow-[#F59E0B]/30">
-                      View Menu
-                    </button>
+                  <Link
+                    href="/menu"
+                    className="inline-flex items-center justify-center bg-transparent border-2 border-white/30 hover:border-[#F59E0B] text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:bg-white/5 min-h-[44px] hover:scale-105 hover:shadow-lg hover:shadow-[#F59E0B]/30"
+                  >
+                    View Menu
                   </Link>
                 </div>
               </div>
@@ -257,14 +312,14 @@ export default function HomeClient({
                       {feature.image_path ? (
                         <SupabaseImage
                           src={feature.image_path}
-                          alt={feature.title}
+                          alt={feature.link ? '' : feature.title}
                           fill
                           className="object-cover group-hover:scale-110 transition-transform duration-500"
                           bucket="home-features"
                         />
                       ) : (
                         <div className="absolute inset-0 bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center">
-                          <Music className="h-8 w-8 sm:h-12 sm:w-12 md:h-16 md:w-16 text-[#F59E0B] opacity-30" />
+                          <Music className="h-8 w-8 sm:h-12 sm:w-12 md:h-16 md:w-16 text-[#F59E0B] opacity-30" aria-hidden="true" />
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -327,7 +382,7 @@ export default function HomeClient({
                     <div className="relative aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden mb-2 sm:mb-3 flex-shrink-0">
                       <SupabaseImage
                         src={event.image_path}
-                        alt={event.title}
+                        alt=""
                         fill
                         className="object-cover group-hover:scale-110 transition-transform duration-500"
                         bucket="events"
@@ -339,7 +394,7 @@ export default function HomeClient({
                     </div>
                   ) : (
                     <div className="relative aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden mb-2 sm:mb-3 bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center flex-shrink-0">
-                      <Music className="h-10 w-10 sm:h-12 sm:w-12 text-[#F59E0B] opacity-50" />
+                      <Music className="h-10 w-10 sm:h-12 sm:w-12 text-[#F59E0B] opacity-50" aria-hidden="true" />
                     </div>
                   )}
 
@@ -350,17 +405,17 @@ export default function HomeClient({
                     <div className="space-y-1.5 sm:space-y-2">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 text-xs sm:text-sm body-text">
                         <div className="flex items-center gap-1.5 sm:gap-2">
-                          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F59E0B] flex-shrink-0" />
+                          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F59E0B] flex-shrink-0" aria-hidden="true" />
                           <span>{formatEventDate(event.event_start)}</span>
                         </div>
                         <div className="flex items-center gap-1.5 sm:gap-2">
-                          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F59E0B] flex-shrink-0" />
+                          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F59E0B] flex-shrink-0" aria-hidden="true" />
                           <span>{formatEventTime(event.event_start)}</span>
                         </div>
                       </div>
                       {event.location && (
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm body-text">
-                          <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-400 flex-shrink-0" />
+                          <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-300 flex-shrink-0" aria-hidden="true" />
                           <span className="break-words line-clamp-1">{event.location}</span>
                         </div>
                       )}
@@ -371,11 +426,12 @@ export default function HomeClient({
             </div>
 
             <div className="text-center px-4">
-              <Link href="/events">
-                <button className="inline-flex items-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto">
-                  Explore More Events
-                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                </button>
+              <Link
+                href="/events"
+                className="inline-flex items-center justify-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto"
+              >
+                Explore More Events
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -401,11 +457,11 @@ export default function HomeClient({
                   {partiesImages.slice(0, 4).map((image, index) => (
                     <div
                       key={image.id || index}
-                      className="relative aspect-square rounded-lg sm:rounded-xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-shadow duration-300"
+                      className="relative aspect-square rounded-lg sm:rounded-xl overflow-hidden group shadow-lg hover:shadow-xl transition-shadow duration-300"
                     >
                       <SupabaseImage
                         src={image.image_path}
-                        alt={image.caption || `Party event ${index + 1}`}
+                        alt={image.caption || `Private party and event space at Good Times Bar & Grill (${index + 1})`}
                         fill
                         className="object-cover group-hover:scale-110 transition-transform duration-500"
                         bucket="gallery"
@@ -457,11 +513,12 @@ export default function HomeClient({
                   </li>
                 </ul>
                 <div className="mt-4 sm:mt-6">
-                  <Link href="/contact">
-                    <button className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-black font-bold rounded-xl text-sm sm:text-base md:text-lg transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(245,158,11,0.5)] shadow-lg min-h-[44px]">
-                      Contact Us
-                      <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </button>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-black font-bold rounded-xl text-sm sm:text-base md:text-lg transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(245,158,11,0.5)] shadow-lg min-h-[44px]"
+                  >
+                    Contact Us
+                    <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -511,8 +568,8 @@ export default function HomeClient({
                             </span>
                           )}
                           {item.is_veg && (
-                            <span className="hidden sm:inline-flex absolute top-1.5 left-1.5 md:top-2 md:left-2 bg-green-500 text-white px-1.5 py-0.5 md:px-2 md:py-1 rounded text-[9px] md:text-[10px] font-bold flex items-center gap-1 shadow-lg backdrop-blur-sm">
-                              <Leaf className="h-2 w-2 md:h-2.5 md:w-2.5" />
+                            <span className="hidden sm:inline-flex absolute top-1.5 left-1.5 md:top-2 md:left-2 bg-green-700 text-white px-1.5 py-0.5 md:px-2 md:py-1 rounded text-[9px] md:text-[10px] font-bold flex items-center gap-1 shadow-lg backdrop-blur-sm">
+                              <Leaf className="h-2 w-2 md:h-2.5 md:w-2.5" aria-hidden="true" />
                               Veg
                             </span>
                           )}
@@ -526,12 +583,12 @@ export default function HomeClient({
                           </span>
                         )}
                         {item.is_veg && (
-                          <span className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 md:top-2 md:left-2 bg-green-500 text-white px-1 py-0.5 sm:px-1.5 sm:py-0.5 md:px-2 md:py-1 rounded text-[8px] sm:text-[9px] md:text-[10px] font-bold flex items-center gap-0.5 sm:gap-1 shadow-lg">
-                            <Leaf className="h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5" />
+                          <span className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 md:top-2 md:left-2 bg-green-700 text-white px-1 py-0.5 sm:px-1.5 sm:py-0.5 md:px-2 md:py-1 rounded text-[8px] sm:text-[9px] md:text-[10px] font-bold flex items-center gap-0.5 sm:gap-1 shadow-lg">
+                            <Leaf className="h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5" aria-hidden="true" />
                             Veg
                           </span>
                         )}
-                        <UtensilsCrossed className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 lg:h-12 lg:w-12 text-[#F59E0B] opacity-30" />
+                        <UtensilsCrossed className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 lg:h-12 lg:w-12 text-[#F59E0B] opacity-30" aria-hidden="true" />
                       </div>
                     )}
 
@@ -554,11 +611,12 @@ export default function HomeClient({
             </div>
 
             <div className="text-center px-4">
-              <Link href="/menu">
-                <button className="inline-flex items-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto">
-                  View Full Menu
-                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                </button>
+              <Link
+                href="/menu"
+                className="inline-flex items-center justify-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto"
+              >
+                View Full Menu
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -653,7 +711,12 @@ export default function HomeClient({
             </p>
           </div>
 
-          <div className="overflow-x-auto scrollbar-hide pb-4 -mx-4 sm:mx-0 relative after:absolute after:right-0 after:top-0 after:h-full after:w-8 after:bg-gradient-to-l after:from-black/40 after:to-transparent after:pointer-events-none sm:after:hidden">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Atmosphere and vibes photo gallery strip"
+            className="overflow-x-auto scrollbar-hide pb-4 -mx-4 sm:mx-0 relative after:absolute after:right-0 after:top-0 after:h-full after:w-8 after:bg-gradient-to-l after:from-black/40 after:to-transparent after:pointer-events-none sm:after:hidden"
+          >
             <div className="flex gap-3 sm:gap-4 md:gap-6 min-w-max md:min-w-0 md:grid md:grid-cols-4 px-4 sm:px-0">
               {galleryImages.length > 0 ? (
                 galleryImages.map((image) => (
@@ -664,14 +727,14 @@ export default function HomeClient({
                     {image.image_path ? (
                       <SupabaseImage
                         src={image.image_path}
-                        alt={image.caption || 'Gallery image'}
+                        alt={image.caption || `${image.category || 'Restaurant'} atmosphere at Good Times Bar & Grill`}
                         fill
                         className="object-cover"
                         bucket="gallery"
                       />
                     ) : (
                       <div className="h-full w-full bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center">
-                        <Music className="h-16 w-16 text-[#F59E0B] opacity-30" />
+                        <Music className="h-16 w-16 text-[#F59E0B] opacity-30" aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -683,7 +746,7 @@ export default function HomeClient({
                     className="gallery-item-card w-[180px] sm:w-[220px] md:w-auto aspect-square flex-shrink-0"
                   >
                     <div className="h-full w-full bg-gradient-to-br from-[#F59E0B]/20 to-[#F59E0B]/10 flex items-center justify-center">
-                      <Music className="h-16 w-16 text-[#F59E0B] opacity-30" />
+                      <Music className="h-16 w-16 text-[#F59E0B] opacity-30" aria-hidden="true" />
                     </div>
                   </div>
                 ))
@@ -692,11 +755,12 @@ export default function HomeClient({
           </div>
 
           <div className="text-center mt-6 sm:mt-8 px-4">
-            <Link href="/gallery">
-              <button className="inline-flex items-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto">
-                View Full Gallery
-                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-              </button>
+            <Link
+              href="/gallery"
+              className="inline-flex items-center justify-center gap-2 btn-premium text-black font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-xl text-base sm:text-lg min-h-[44px] shadow-xl hover:shadow-2xl w-full sm:w-auto"
+            >
+              View Full Gallery
+              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -781,30 +845,31 @@ function ContactAndLocationCard({ siteInfo }: { siteInfo: { address: string; pho
       <h3 className="card-title mb-4 leading-relaxed">Contact & Location</h3>
       <div className="space-y-4 body-text leading-relaxed">
         <div className="flex items-start gap-3">
-          <MapPin className="h-5 w-5 text-[#F59E0B] flex-shrink-0 mt-0.5" />
+          <MapPin className="h-5 w-5 text-[#F59E0B] flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="font-semibold text-white mb-1">Visit Us</p>
-            <p className="text-gray-400">
+            <p className="text-gray-300">
               {siteInfo.address}
             </p>
             <a
               href={`https://maps.google.com/?q=${encodeURIComponent(siteInfo.address)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block mt-2 text-sm text-[#F59E0B] hover:text-[#F59E0B]/80 font-medium transition-colors"
+              className="inline-block mt-2 text-sm text-[#F59E0B] hover:text-[#FCD34D] underline underline-offset-4 font-medium transition-colors"
             >
               Get Directions →
+              <span className="sr-only"> to Good Times Bar &amp; Grill (opens in a new tab)</span>
             </a>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <Phone className="h-5 w-5 text-[#F59E0B] flex-shrink-0" />
+          <Phone className="h-5 w-5 text-[#F59E0B] flex-shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold text-white mb-1">Call Us</p>
             <a
               href={`tel:${contactInfo.phone.replace(/\D/g, '')}`}
-              className="text-gray-400 hover:text-[#F59E0B] transition-colors block"
+              className="text-gray-300 hover:text-[#F59E0B] transition-colors block"
             >
               {contactInfo.phone}
             </a>
@@ -812,12 +877,12 @@ function ContactAndLocationCard({ siteInfo }: { siteInfo: { address: string; pho
         </div>
 
         <div className="flex items-center gap-3">
-          <Mail className="h-5 w-5 text-[#F59E0B] flex-shrink-0" />
+          <Mail className="h-5 w-5 text-[#F59E0B] flex-shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold text-white mb-1">Email Us</p>
             <a
               href={`mailto:${contactInfo.email}`}
-              className="text-gray-400 hover:text-[#F59E0B] transition-colors break-all block"
+              className="text-gray-300 hover:text-[#F59E0B] transition-colors break-all block"
             >
               {contactInfo.email}
             </a>

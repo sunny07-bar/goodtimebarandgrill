@@ -19,6 +19,7 @@ export default function TicketConfirmationPage() {
   const [tickets, setTickets] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [purchaseAttempted, setPurchaseAttempted] = useState(false)
+  const [pdfError, setPdfError] = useState<string | null>(null)
   const [restaurantInfo, setRestaurantInfo] = useState({
     name: '',
     phone: '',
@@ -509,8 +510,9 @@ export default function TicketConfirmationPage() {
 
   const downloadAllTicketsPDF = async () => {
     try {
+      setPdfError(null)
       if (tickets.length === 0) {
-        alert('No tickets to download')
+        setPdfError('No tickets to download')
         return
       }
 
@@ -530,12 +532,13 @@ export default function TicketConfirmationPage() {
       pdf.save(`tickets-${orderNumber}.pdf`)
     } catch (error) {
       console.error('Error generating PDF:', error)
-      alert('Failed to generate PDF. Please try again.')
+      setPdfError('Failed to generate PDF. Please try again.')
     }
   }
 
   const downloadTicketPDF = async (ticket: any) => {
     try {
+      setPdfError(null)
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -548,7 +551,7 @@ export default function TicketConfirmationPage() {
       pdf.save(`ticket-${ticket.ticket_number}.pdf`)
     } catch (error) {
       console.error('Error generating PDF:', error)
-      alert('Failed to generate PDF. Please try again.')
+      setPdfError('Failed to generate PDF. Please try again.')
     }
   }
 
@@ -576,8 +579,9 @@ export default function TicketConfirmationPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <p>Loading your tickets...</p>
+      <div className="container mx-auto px-4 py-12 text-center" role="status" aria-live="polite">
+        <h1 className="sr-only">Ticket Confirmation</h1>
+        <p className="text-gray-300">Loading your tickets...</p>
       </div>
     )
   }
@@ -590,16 +594,17 @@ export default function TicketConfirmationPage() {
     // Check if order is paid but tickets are still being created
     if (order.payment_status === 'paid') {
       return (
-        <div className="container mx-auto px-4 py-12 text-center">
-          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-orange-600" />
-          <p className="text-xl font-semibold mb-2">Creating your tickets...</p>
-          <p className="text-gray-600 mb-4">
+        <div className="container mx-auto px-4 py-12 text-center" role="status" aria-live="polite">
+          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-orange-400" aria-hidden="true" />
+          <h1 className="text-xl font-semibold mb-2">Creating your tickets...</h1>
+          <p className="text-gray-300 mb-4">
             Your payment was successful. We're generating your tickets now.
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-300">
             This page will refresh automatically. If tickets don't appear in a few moments, please contact support.
           </p>
           <button
+            type="button"
             onClick={() => {
               setLoading(true)
               loadTickets()
@@ -612,10 +617,10 @@ export default function TicketConfirmationPage() {
       )
     } else {
       return (
-        <div className="container mx-auto px-4 py-12 text-center">
-          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-yellow-600" />
-          <p className="text-xl font-semibold mb-2">Tickets not available</p>
-          <p className="text-gray-600 mb-4">
+        <div className="container mx-auto px-4 py-12 text-center" role="alert">
+          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-yellow-500" aria-hidden="true" />
+          <h1 className="text-xl font-semibold mb-2">Tickets not available</h1>
+          <p className="text-gray-300 mb-4">
             {order.payment_status === 'unpaid' 
               ? 'This order has not been paid yet. Please complete your payment to receive tickets.'
               : 'Tickets are not available for this order yet.'}
@@ -642,7 +647,7 @@ export default function TicketConfirmationPage() {
         <div className="container-global">
           <AnimatedSection direction="down">
             <div className="text-center mb-8 md:mb-12">
-              <CheckCircle className="h-12 w-12 md:h-16 md:w-16 text-green-400 mx-auto mb-4" />
+              <CheckCircle className="h-12 w-12 md:h-16 md:w-16 text-green-400 mx-auto mb-4" aria-hidden="true" />
               <h1 className="section-title mb-4 text-gradient-amber">
                 Tickets Purchased!
               </h1>
@@ -652,12 +657,19 @@ export default function TicketConfirmationPage() {
               </p>
               {tickets.length > 1 && (
                 <button
+                  type="button"
                   onClick={downloadAllTicketsPDF}
                   className="btn-amber min-h-[48px] md:min-h-[52px] text-base md:text-lg touch-manipulation"
                 >
-                  <Download className="mr-2 h-5 w-5" />
+                  <Download className="mr-2 h-5 w-5" aria-hidden="true" />
                   Download All Tickets ({tickets.length}) as PDF
                 </button>
+              )}
+              {pdfError && (
+                <div role="alert" className="mt-4 max-w-md mx-auto p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center gap-2 text-red-300 text-sm">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                  <span>{pdfError}</span>
+                </div>
               )}
             </div>
           </AnimatedSection>
@@ -669,20 +681,20 @@ export default function TicketConfirmationPage() {
                 <h2 className="card-title mb-4 text-xl md:text-2xl">{order.events?.title}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                   <div>
-                    <p className="body-text text-xs md:text-sm opacity-75 mb-1">Date</p>
+                    <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Date</p>
                     <p className="font-semibold text-sm md:text-base">
                       {formatFloridaTime(order.events?.event_start, 'EEEE, MM-dd-yyyy')}
                     </p>
                   </div>
                   <div>
-                    <p className="body-text text-xs md:text-sm opacity-75 mb-1">Time</p>
+                    <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Time</p>
                     <p className="font-semibold text-sm md:text-base">
                       {formatFloridaTime(order.events?.event_start, 'h:mm a')}
                     </p>
                   </div>
                   {order.events?.location && (
                     <div className="sm:col-span-2">
-                      <p className="body-text text-xs md:text-sm opacity-75 mb-1">Location</p>
+                      <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Location</p>
                       <p className="font-semibold text-sm md:text-base">{order.events.location}</p>
                     </div>
                   )}
@@ -699,20 +711,20 @@ export default function TicketConfirmationPage() {
                       {/* Ticket Info */}
                       <div className="md:col-span-2">
                         <div className="flex items-center gap-2 mb-4">
-                          <Ticket className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" />
-                          <h3 className="card-title text-lg md:text-xl">{ticket.ticket_type_name}</h3>
+                          <Ticket className="h-5 w-5 md:h-6 md:w-6 text-[#F59E0B]" aria-hidden="true" />
+                          <h2 className="card-title text-lg md:text-xl">{ticket.ticket_type_name}</h2>
                         </div>
                         <div className="space-y-3">
                           <div>
-                            <p className="body-text text-xs md:text-sm opacity-75 mb-1">Ticket Number</p>
+                            <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Ticket Number</p>
                             <p className="font-bold text-base md:text-lg">{ticket.ticket_number}</p>
                           </div>
                           <div>
-                            <p className="body-text text-xs md:text-sm opacity-75 mb-1">Customer</p>
+                            <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Customer</p>
                             <p className="font-semibold text-sm md:text-base">{ticket.customer_name}</p>
                           </div>
                           <div>
-                            <p className="body-text text-xs md:text-sm opacity-75 mb-1">Price Paid</p>
+                            <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Price Paid</p>
                             <p className="font-semibold text-sm md:text-base">
                               {parseFloat(ticket.price_paid.toString()) === 0 
                                 ? <span className="text-green-400">FREE</span>
@@ -721,12 +733,12 @@ export default function TicketConfirmationPage() {
                             </p>
                           </div>
                           <div>
-                            <p className="body-text text-xs md:text-sm opacity-75 mb-1">Status</p>
+                            <p className="body-text text-xs md:text-sm text-gray-300 mb-1">Status</p>
                             <span
                               className={`inline-flex px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold ${
                                 ticket.status === 'valid'
                                   ? 'bg-green-500/20 text-green-400 border border-green-400/30'
-                                  : 'bg-gray-500/20 text-gray-400 border border-gray-400/30'
+                                  : 'bg-gray-500/20 text-gray-300 border border-gray-400/30'
                               }`}
                             >
                               {ticket.status.toUpperCase()}
@@ -742,22 +754,23 @@ export default function TicketConfirmationPage() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={ticket.qr_code_image}
-                              alt="QR Code"
+                              alt={`Ticket QR code for ${ticket.ticket_number}`}
                               className="w-40 h-40 md:w-48 md:h-48 border-4 border-[#F59E0B] p-2 bg-white rounded-lg mb-4"
                             />
-                            <p className="body-text text-xs text-center opacity-75 mb-4">
+                            <p className="body-text text-xs text-center text-gray-300 mb-4">
                               Scan at event entrance
                             </p>
                             <button
+                              type="button"
                               onClick={() => downloadTicketPDF(ticket)}
                               className="btn-amber-sm w-full min-h-[44px] touch-manipulation"
                             >
-                              <Download className="mr-2 h-4 w-4" />
+                              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
                               Download PDF
                             </button>
                           </>
                         ) : (
-                          <p className="body-text opacity-75">Loading QR code...</p>
+                          <p className="body-text text-gray-300">Loading QR code...</p>
                         )}
                       </div>
                     </div>
@@ -769,10 +782,10 @@ export default function TicketConfirmationPage() {
             {/* Important Info */}
             <AnimatedSection direction="up" delay={tickets.length * 100}>
               <div className="card-premium bg-yellow-500/10 border-2 border-yellow-400/30">
-                <h3 className="card-title mb-4 flex items-center gap-2 text-yellow-400">
-                  <Mail className="h-5 w-5" />
+                <h2 className="card-title mb-4 flex items-center gap-2 text-yellow-400">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
                   Important Information
-                </h3>
+                </h2>
                 <ul className="space-y-2 body-text text-sm md:text-base text-yellow-300/90">
                   <li>• Your tickets have been sent to <strong>{order.customer_email}</strong></li>
                   <li>• Each ticket can only be used once</li>

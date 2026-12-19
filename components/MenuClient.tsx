@@ -197,35 +197,41 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
 
         {/* Food/Drink/Happy Hours Toggle */}
         <div className="mb-8 md:mb-10 flex justify-center">
-          <div className="inline-flex flex-wrap sm:flex-nowrap justify-center bg-[#111111] border-2 border-white/10 rounded-2xl p-1.5 sm:p-2 gap-1.5 sm:gap-2 shadow-2xl max-w-full">
+          <div role="group" aria-label="Menu sections" className="inline-flex flex-wrap sm:flex-nowrap justify-center bg-[#111111] border-2 border-white/10 rounded-2xl p-1.5 sm:p-2 gap-1.5 sm:gap-2 shadow-2xl max-w-full">
             <button
+              type="button"
+              aria-pressed={selectedType === 'food'}
               onClick={() => handleTabChange('food')}
               className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'food'
                   ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
                   : 'text-[#D1D5DB] hover:text-[#F59E0B]'
                 }`}
             >
-              <ChefHat className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'food' ? 'scale-110' : ''}`} />
+              <ChefHat aria-hidden="true" className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'food' ? 'scale-110' : ''}`} />
               <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Food</span>
             </button>
             <button
+              type="button"
+              aria-pressed={selectedType === 'drink'}
               onClick={() => handleTabChange('drink')}
               className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'drink'
                   ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
                   : 'text-[#D1D5DB] hover:text-[#F59E0B]'
                 }`}
             >
-              <Wine className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'drink' ? 'scale-110' : ''}`} />
+              <Wine aria-hidden="true" className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'drink' ? 'scale-110' : ''}`} />
               <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Drinks</span>
             </button>
             <button
+              type="button"
+              aria-pressed={selectedType === 'happy-hour'}
               onClick={() => handleTabChange('happy-hour')}
               className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 md:py-5 rounded-xl font-semibold min-h-[48px] sm:min-h-[52px] relative overflow-hidden ${selectedType === 'happy-hour'
                   ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black shadow-lg shadow-[#F59E0B]/35 scale-105'
                   : 'text-[#D1D5DB] hover:text-[#F59E0B]'
                 }`}
             >
-              <Clock className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'happy-hour' ? 'scale-110' : ''}`} />
+              <Clock aria-hidden="true" className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 ${selectedType === 'happy-hour' ? 'scale-110' : ''}`} />
               <span className="text-sm sm:text-base md:text-lg whitespace-nowrap">Happy Hours</span>
             </button>
           </div>
@@ -241,16 +247,16 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
                 aria-label="Scroll categories left"
                 className="shrink-0 h-10 w-10 rounded-full bg-[#141414] border border-[#F59E0B]/50 text-[#F59E0B] hover:bg-[#F59E0B] hover:text-black shadow-lg flex items-center justify-center transition-all"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
               </button>
             )}
 
             <div className="relative flex-1 min-w-0">
               {canScrollLeft && (
-                <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#0b0b0b] to-transparent pointer-events-none z-10" />
+                <div aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#0b0b0b] to-transparent pointer-events-none z-10" />
               )}
               {canScrollRight && (
-                <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0b0b0b] to-transparent pointer-events-none z-10" />
+                <div aria-hidden="true" className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0b0b0b] to-transparent pointer-events-none z-10" />
               )}
 
               <div
@@ -262,10 +268,12 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
                   WebkitOverflowScrolling: 'touch'
                 }}
               >
-                <div className="flex items-center gap-2.5 md:gap-3 w-max mx-auto">
+                <div role="group" aria-label="Menu categories" className="flex items-center gap-2.5 md:gap-3 w-max mx-auto">
                   {filteredCategories.map((category) => (
                     <button
                       key={category.id}
+                      type="button"
+                      aria-pressed={selectedCategoryId === category.id}
                       data-category-id={category.id}
                       onClick={() => setSelectedCategoryId(category.id)}
                       className={`relative whitespace-nowrap text-sm md:text-base px-5 md:px-7 py-2.5 md:py-3 rounded-xl font-semibold min-h-[44px] flex-shrink-0 transition-all ${selectedCategoryId === category.id
@@ -287,7 +295,7 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
                 aria-label="Scroll categories right"
                 className="shrink-0 h-10 w-10 rounded-full bg-[#141414] border border-[#F59E0B]/50 text-[#F59E0B] hover:bg-[#F59E0B] hover:text-black shadow-lg flex items-center justify-center transition-all"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight aria-hidden="true" className="h-5 w-5" />
               </button>
             )}
           </div>
@@ -306,10 +314,10 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
               </div>
 
               {/* Scroll hint text (only on mobile) */}
-              <div className="mt-2 flex items-center justify-center gap-1.5 md:hidden text-xs text-[#F59E0B]/70 font-medium">
-                <ChevronLeft className="w-3.5 h-3.5" />
+              <div className="mt-2 flex items-center justify-center gap-1.5 md:hidden text-xs text-[#F59E0B] font-medium">
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Swipe to see more</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </div>
             </div>
           )}
@@ -369,8 +377,8 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
                         </span>
                       )}
                       {item.is_veg && (
-                        <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-green-500 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shadow-lg backdrop-blur-sm z-10">
-                          <Leaf className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
+                        <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-green-700 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shadow-lg backdrop-blur-sm z-10">
+                          <Leaf aria-hidden="true" className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
                           Veg
                         </span>
                       )}
@@ -385,8 +393,8 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
                         </span>
                       )}
                       {item.is_veg && (
-                        <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-green-500 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shadow-lg z-10">
-                          <Leaf className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
+                        <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-green-700 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shadow-lg z-10">
+                          <Leaf aria-hidden="true" className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
                           Veg
                         </span>
                       )}
@@ -435,8 +443,8 @@ export default function MenuClient({ categories, items }: MenuClientProps) {
         ) : (
           <div className="text-center py-16 md:py-20">
             <div className="max-w-md mx-auto bg-[#111111] rounded-2xl shadow-2xl p-8 border border-white/10">
-              <UtensilsCrossed className="h-14 w-14 md:h-16 md:w-16 text-[#F59E0B] mx-auto mb-4 opacity-60" />
-              <p className="body-text text-center text-sm md:text-base opacity-80">
+              <UtensilsCrossed aria-hidden="true" className="h-14 w-14 md:h-16 md:w-16 text-[#F59E0B] mx-auto mb-4 opacity-60" />
+              <p className="body-text text-center text-sm md:text-base text-gray-300">
                 {selectedCategory
                   ? `No items available in ${selectedCategory.name} category.`
                   : 'No menu items available at the moment.'}
