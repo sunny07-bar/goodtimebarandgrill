@@ -128,14 +128,14 @@ export default function EventDetailPage() {
         {/* Mobile: Image on top, Desktop: Image on left, Details on right */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 mb-8 md:mb-12">
           {/* Image Section */}
-          <div className="rounded-2xl relative overflow-hidden group border border-white/10 bg-black shadow-lg">
+          <div className="rounded-2xl relative overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-lg flex items-center justify-center">
             {event.image_path ? (
-              <div className="relative w-full aspect-[4/3] min-h-[280px] sm:min-h-[350px] lg:min-h-[450px]">
+              <div className="relative w-full h-[340px] sm:h-[420px] lg:h-[500px]">
                 <SupabaseImage
                   src={event.image_path}
                   alt={event.title}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-contain p-1 sm:p-2"
                   priority
                   bucket="events"
                 />

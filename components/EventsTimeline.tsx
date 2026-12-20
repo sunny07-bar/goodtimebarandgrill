@@ -451,7 +451,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                   {/* Event Card with 3D Effect */}
                   <div className={`ml-16 md:ml-0 ${isEven ? 'md:mr-[55%]' : 'md:ml-[55%]'} card-3d`}>
-                    <div className="card-dark hover:border-[#F59E0B]/50 transition-all duration-300 card-hover-lift card-3d-inner">
+                    <div className="card-dark hover:border-[#F59E0B]/50 transition-all duration-300 card-hover-lift card-3d-inner relative group">
                       {/* Mobile Layout */}
                       <div className="md:hidden space-y-4">
                         {/* Date Badge */}
@@ -469,18 +469,14 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                           </div>
 
                           {/* Event Image - Smaller on mobile */}
-                          <Link
-                            href={`/events/${safeEncodeSlug(event.slug)}`}
-                            aria-label={`View details for ${event.title}`}
-                            className="flex-1 max-w-[120px]"
-                          >
-                            <div className="relative aspect-square rounded-lg overflow-hidden group">
+                          <div className="flex-1 max-w-[120px]">
+                            <div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-[#0a0a0a] border border-white/10">
                               {event.image_path ? (
                                 <SupabaseImage
                                   src={event.image_path}
                                   alt={event.title}
                                   fill
-                                  className="object-cover group-hover:scale-110 transition-transform duration-300"
+                                  className="object-contain group-hover:scale-[1.02] transition-transform duration-300"
                                   bucket="events"
                                 />
                               ) : (
@@ -489,12 +485,20 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 </div>
                               )}
                             </div>
-                          </Link>
+                          </div>
                         </div>
 
                         {/* Content */}
                         <div className="space-y-3">
-                          <h4 className="card-title text-lg">{event.title}</h4>
+                          <h4 className="card-title text-lg">
+                            <Link
+                              href={`/events/${safeEncodeSlug(event.slug)}`}
+                              className="group-hover:text-[#F59E0B] transition-colors focus:outline-none after:content-[''] after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[#F59E0B]"
+                            >
+                              {event.title}
+                              <span className="sr-only"> — View event details</span>
+                            </Link>
+                          </h4>
                           
                           <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
@@ -534,7 +538,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                             {event.action_button_type === 'reservation' && (
                               <Link 
                                 href={`/reservations?eventDate=${format(floridaDate, 'yyyy-MM-dd')}&eventTime=${format(floridaDate, 'HH:mm')}`}
-                                className="btn-amber-sm block w-full text-center text-sm"
+                                className="relative z-20 btn-amber-sm block w-full text-center text-sm"
                               >
                                 Make a Reservation
                                 <span className="sr-only"> for {event.title}</span>
@@ -546,19 +550,18 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 href={event.ticket_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn-amber-sm w-full text-sm flex items-center justify-center gap-2"
+                                className="relative z-20 btn-amber-sm w-full text-sm flex items-center justify-center gap-2"
                               >
                                 Get Tickets <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span className="sr-only"> for {event.title} (opens in a new tab)</span>
                               </a>
                             )}
                             
-                            {/* For custom_tickets, show View Details button to go inside event */}
+                            {/* For custom_tickets, show View Details visual CTA (card link navigates to event) */}
                             {(event.action_button_type === 'custom_tickets' || !event.action_button_type) && (
-                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="btn-amber-sm flex items-center justify-center w-full text-sm">
+                              <span className="btn-amber-sm flex items-center justify-center w-full text-sm" aria-hidden="true">
                                 View Details <ArrowRight className="ml-2 h-3.5 w-3.5 inline" aria-hidden="true" />
-                                <span className="sr-only"> for {event.title}</span>
-                              </Link>
+                              </span>
                             )}
                           </div>
                         </div>
@@ -583,7 +586,15 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
 
                         {/* Content Section */}
                         <div className={`col-span-6 ${isEven ? 'order-2' : 'order-2'} space-y-3`}>
-                          <h4 className="card-title text-xl">{event.title}</h4>
+                          <h4 className="card-title text-xl">
+                            <Link
+                              href={`/events/${safeEncodeSlug(event.slug)}`}
+                              className="group-hover:text-[#F59E0B] transition-colors focus:outline-none after:content-[''] after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[#F59E0B]"
+                            >
+                              {event.title}
+                              <span className="sr-only"> — View event details</span>
+                            </Link>
+                          </h4>
                           
                           <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
@@ -623,7 +634,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                             {event.action_button_type === 'reservation' && (
                               <Link 
                                 href={`/reservations?eventDate=${format(floridaDate, 'yyyy-MM-dd')}&eventTime=${format(floridaDate, 'HH:mm')}`}
-                                className="btn-amber-sm inline-flex items-center gap-2 text-sm"
+                                className="relative z-20 btn-amber-sm inline-flex items-center gap-2 text-sm"
                               >
                                 Make a Reservation
                                 <span className="sr-only"> for {event.title}</span>
@@ -635,36 +646,32 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                                 href={event.ticket_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn-amber-sm inline-flex items-center gap-2 text-sm"
+                                className="relative z-20 btn-amber-sm inline-flex items-center gap-2 text-sm"
                               >
                                 Get Tickets <ExternalLink className="h-4 w-4" aria-hidden="true" />
                                 <span className="sr-only"> for {event.title} (opens in a new tab)</span>
                               </a>
                             )}
                             
-                            {/* For custom_tickets, show View Details button to go inside event */}
+                            {/* For custom_tickets, show View Details visual CTA (card link navigates to event) */}
                             {(event.action_button_type === 'custom_tickets' || !event.action_button_type) && (
-                              <Link href={`/events/${safeEncodeSlug(event.slug)}`} className="btn-amber-sm inline-flex items-center gap-2 text-sm">
+                              <span className="btn-amber-sm inline-flex items-center gap-2 text-sm" aria-hidden="true">
                                 View Details <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                <span className="sr-only"> for {event.title}</span>
-                              </Link>
+                              </span>
                             )}
                           </div>
                         </div>
 
                         {/* Image Section */}
                         <div className={`col-span-3 ${isEven ? 'order-3' : 'order-1'}`}>
-                          <Link
-                            href={`/events/${safeEncodeSlug(event.slug)}`}
-                            aria-label={`View details for ${event.title}`}
-                          >
-                            <div className="relative aspect-[4/5] rounded-xl overflow-hidden group cursor-pointer">
+                          <div>
+                            <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[#0a0a0a] border border-white/10">
                               {event.image_path ? (
                                 <SupabaseImage
                                   src={event.image_path}
                                   alt={event.title}
                                   fill
-                                  className="object-cover group-hover:scale-110 transition-transform duration-300"
+                                  className="object-contain group-hover:scale-[1.02] transition-transform duration-300"
                                   bucket="events"
                                 />
                               ) : (
@@ -674,7 +681,7 @@ export default function EventsTimeline({ events }: EventsTimelineProps) {
                               )}
                               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             </div>
-                          </Link>
+                          </div>
                         </div>
                       </div>
                     </div>

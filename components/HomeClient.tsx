@@ -379,12 +379,12 @@ export default function HomeClient({
                   style={{ animationDelay: `${index * 0.15}s` }}
                 >
                   {event.image_path ? (
-                    <div className="relative aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden mb-2 sm:mb-3 flex-shrink-0">
+                    <div className="relative aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden mb-2 sm:mb-3 flex-shrink-0 bg-[#0a0a0a] border border-white/10">
                       <SupabaseImage
                         src={event.image_path}
                         alt=""
                         fill
-                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                        className="object-contain group-hover:scale-[1.02] transition-transform duration-500"
                         bucket="events"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
