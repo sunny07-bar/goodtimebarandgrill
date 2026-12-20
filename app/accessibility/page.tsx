@@ -96,7 +96,7 @@ export default async function AccessibilityPage() {
               Need Assistance or Want to Report an Issue?
             </h2>
             <p className="body-text text-gray-300 leading-relaxed mb-6">
-              If you encounter any accessibility barrier while browsing our menu, making a table reservation, placing an order, or purchasing event tickets, please reach out to us directly and our team will gladly assist you right away.
+              If you encounter any accessibility barrier while browsing our menu, making a table reservation, or purchasing event tickets, please reach out to us directly and our team will gladly assist you right away.
             </p>
 
             <div className="space-y-4 body-text">

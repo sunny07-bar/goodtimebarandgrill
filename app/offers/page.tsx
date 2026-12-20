@@ -137,11 +137,11 @@ export default async function OffersPage() {
                     </div>
 
                     <Link
-                      href="/order"
+                      href="/menu"
                       className="btn-amber inline-flex items-center justify-center w-full mt-4 md:mt-6 min-h-[44px] md:min-h-[48px] text-sm md:text-base touch-manipulation"
                     >
-                      Use This Offer
-                      <span className="sr-only">: {offer.title}</span>
+                      View Menu
+                      <span className="sr-only"> for {offer.title}</span>
                     </Link>
                   </div>
                 </div>

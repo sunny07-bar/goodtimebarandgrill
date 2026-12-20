@@ -34,6 +34,15 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'date-fns', 'date-fns-tz'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/order',
+        destination: '/menu',
+        permanent: true,
+      },
+    ]
+  },
   // Security headers and cache headers
   async headers() {
     return [
