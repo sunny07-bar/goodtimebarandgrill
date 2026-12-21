@@ -143,17 +143,25 @@ export default function Footer({ siteSettings = {} }: FooterProps) {
           </div>
         </div>
 
-        {/* Copyright & Accessibility */}
-        <div className="border-t border-white/10 pt-6 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
+        {/* Copyright & Local-only Accessibility Link */}
+        <div
+          className={
+            process.env.NODE_ENV !== 'production'
+              ? 'border-t border-white/10 pt-6 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center'
+              : 'border-t border-white/10 pt-6 mt-6 text-center'
+          }
+        >
           <p className="text-xs text-gray-300">
             &copy; {new Date().getFullYear()} {siteInfo.restaurant_name || 'Good Times Bar & Grill'}. All rights reserved.
           </p>
-          <Link
-            href="/accessibility"
-            className="text-xs text-[#F59E0B] hover:text-[#FCD34D] underline underline-offset-4 transition-colors"
-          >
-            Accessibility Statement
-          </Link>
+          {process.env.NODE_ENV !== 'production' && (
+            <Link
+              href="/accessibility"
+              className="text-xs text-[#F59E0B] hover:text-[#FCD34D] underline underline-offset-4 transition-colors"
+            >
+              Accessibility Statement
+            </Link>
+          )}
         </div>
       </div>
     </footer>

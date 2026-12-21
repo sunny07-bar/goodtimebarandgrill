@@ -1,20 +1,38 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { Accessibility, CheckCircle, MapPin, Phone, Mail } from 'lucide-react'
 import { getAllSiteSettings } from '@/lib/queries'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Accessibility Statement',
   description:
     'Learn about our ongoing commitment to digital and physical accessibility at Good Times Bar & Grill under WCAG 2.1 Level AA and ADA standards.',
-  alternates: {
-    canonical: '/accessibility',
+  robots: {
+    index: false,
+    follow: false,
   },
 }
 
+function isLocalRequest(): boolean {
+  if (process.env.NODE_ENV === 'development') {
+    return true
+  }
+  if (process.env.VERCEL) {
+    return false
+  }
+  const host = headers().get('host') || ''
+  return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host)
+}
+
 export default async function AccessibilityPage() {
+  if (!isLocalRequest()) {
+    notFound()
+  }
+
   const siteSettings = await getAllSiteSettings()
 
   const address =

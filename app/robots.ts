@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         disallow: [
+          '/accessibility',
           '/api/',
           '/events/*/purchase',
           '/events/*/payment',
@@ -26,6 +27,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: 'Googlebot',
         allow: '/',
         disallow: [
+          '/accessibility',
           '/api/',
           '/events/*/purchase',
           '/events/*/payment',
